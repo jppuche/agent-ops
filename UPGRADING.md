@@ -6,7 +6,9 @@ Paths below are relative to the kit clone (source) and to the instance (destinat
 
 ## Changes after v0.12.0 (unreleased)
 
-(nothing yet)
+Copy into the instance: `system/model-playbook.md`, `system/model-measurements.md` and `system/agent-orchestration.md` into its `system/`.
+
+What changes in behaviour: on Google Cloud's Agent Platform and Microsoft Foundry the `sonnet` alias now runs Sonnet 5.5 (Claude Code v2.1.332 or later), so agents staffed on `sonnet` there change model; a saved Fable advisor stays off until the usage-credits consent is accepted.
 
 ## Instances created before v0.12.0
 
