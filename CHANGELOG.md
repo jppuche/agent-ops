@@ -4,7 +4,7 @@ Release notes for the kit itself, not for any project built from it. Dates are I
 
 ## Unreleased
 
-(nothing yet)
+- **Freshness 2026-11-30** (`system/model-playbook.md`, `system/agent-orchestration.md`, `system/model-measurements.md`): the provider alias table follows Claude Code v2.1.332 (`sonnet` moves to the current Sonnet on Google Cloud's Agent Platform and Foundry, `opus` to the current Opus on Foundry, a new Mantle row; Bedrock `sonnet` is unchanged); the retirement of the deprecated Sonnet is scoped to the Anthropic-operated platforms; a Fable advisor is not used until the usage-credits consent is accepted; a cloud scheduled task on a model that needs usage credits can be skipped and turned off. Section 1 was only partly re-read, so `last_verified` does not move.
 
 ## v0.12.0 - 2026-11-24
 

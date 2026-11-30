@@ -47,7 +47,11 @@ deprecations, effort, model-config and advisor pages and the API release notes, 
 day. Unchanged except the provider alias table (a Google Cloud Anthropic-managed row, Sonnet 5.5), the
 advisor provider list, Fable 5.2 in the per-message effort list, and two Fable notes (no consent prompt
 in `-p` / SDK runs; 30-day retention). The Sonnet 4.5 dates and the Haiku price tiers are now re-read and
-unchanged.
+unchanged. **Partly re-read 2026-11-30** (weekly freshness run): the model-config alias table and version history,
+the deprecations page, the advisor page and the Claude Code changelog 2.1.332, read raw. Changed: the
+provider alias table (v2.1.332: Agent Platform and Foundry `sonnet` to Sonnet 5.5, Foundry `opus` to Opus
+5.5, a Mantle row), the Sonnet 4.5 retirement scope, and the Fable advisor before usage-credits consent.
+The models overview, prices and effort defaults were not re-read, so `last_verified` stays 2026-11-24.
 
 ## Staffing measurements
 

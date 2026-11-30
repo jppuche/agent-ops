@@ -68,8 +68,10 @@ guidance or the kit's inference.
   and intelligence*, "Compare models on cost per task").
 - **Same text, more tokens.** Haiku 5.5 uses the newer tokenizer: the same text counts as about 30% more
   tokens than on the previous Haiku. Size inputs from byte counts with that factor, not from an old count.
-- **Sonnet 4.5 deprecated 2026-09-30**, retiring 2026-11-30, replacement `claude-sonnet-5-5`. It matters
-  through the provider note below: on some providers the `sonnet` alias still resolves to it.
+- **Sonnet 4.5 deprecated 2026-09-30**, retiring 2026-11-30 on the Anthropic-operated platforms,
+  replacement `claude-sonnet-5-5`. Bedrock and Google Cloud (Google managed) set their own retirement
+  schedules (deprecations page, read raw 2026-11-30). It matters through the provider note below: on
+  Amazon Bedrock the `sonnet` alias still resolves to it.
 - Cache reads cost 10% of base input - 2.5% on Fable 5.2 ($0.20), 5% on Opus 5.5 and Sonnet 5.5 (Sonnet
   5.5's cache reads were halved to $0.10 on 2026-10-07). Batch API is 50% off.
 - **Legacy, still available**: Fable 5.1 ($10 / $50) and Fable 5, selected by model id only; Opus 5
@@ -82,15 +84,22 @@ guidance or the kit's inference.
 **How Claude Code resolves the aliases** (Anthropic API provider): `opus` -> Opus 5.5, `sonnet` ->
 Sonnet 5.5, `haiku` -> Haiku 5.5, `fable` -> Fable 5.2, `best` -> the same model as `opus` (since
 v2.1.321; earlier builds resolved `best` to the Fable model). **This is provider-dependent**
-(model-config page, read raw 2026-11-24):
+(model-config page, read raw 2026-11-30; the rows below hold from Claude Code v2.1.332):
 
 | Provider | `opus` | `sonnet` | `haiku` |
 |---|---|---|---|
 | Anthropic API | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
 | Claude Platform on AWS | Opus 5.5 | Sonnet 4.6 | previous Haiku |
 | Claude Models on Google Cloud (Anthropic managed) | Opus 5.5 | Sonnet 5.5 | previous Haiku |
-| Amazon Bedrock, Google Cloud's Agent Platform | Opus 5.5 | Sonnet 4.5 | previous Haiku |
-| Microsoft Foundry | Opus 4.6 | Sonnet 4.5 | previous Haiku |
+| Amazon Bedrock | Opus 5.5 | Sonnet 4.5 | previous Haiku |
+| Mantle alone | Opus 5.5 | Sonnet 5 | previous Haiku |
+| Google Cloud's Agent Platform, Microsoft Foundry | Opus 5.5 | Sonnet 5.5 | previous Haiku |
+
+Before v2.1.332, `sonnet` resolved to Sonnet 4.5 on Google Cloud's Agent Platform and Foundry, and
+`opus` to Opus 4.6 on Foundry. From v2.1.332 Foundry's `default` is Sonnet 5.5 (deploy `claude-sonnet-5-5`
+or set `ANTHROPIC_DEFAULT_SONNET_MODEL`), and sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Agent
+Platform or Foundry start in auto mode when no mode is set (`disableAutoMode` set to `"disable"` stops
+it) (Claude Code changelog 2.1.332, read raw 2026-11-30).
 
 In Claude apps gateway sessions `fable` resolves to Fable 5. **It is also version-dependent**: Opus 5.5
 requires Claude Code v2.1.280 or later, Sonnet 5.5 v2.1.284 or later, Haiku 5.5 v2.1.293 or later, and
@@ -702,7 +711,11 @@ advisor does not invalidate the main model's prompt cache. On a subscription pla
 toward the plan's limits, **except that a Fable advisor bills to usage credits on plans where Fable
 usage does**. The check is the `/model` picker: a Fable row marked "Requires usage credits" means a
 Fable advisor bills credits too. An agent cannot see that picker: ask the human once and record the
-answer in the project's *Environment* block. On API billing every call is paid at the advisor's token rates.
+answer in the project's *Environment* block. Until that consent is accepted (with `/model fable`), Claude
+Code does not use a Fable advisor: `/advisor fable` is not saved, `claude --advisor fable` exits at launch
+(a background session starts without the advisor), and a Fable `advisorModel` already saved sends
+requests without it (advisor page, read raw 2026-11-30). On API billing every call is paid at the
+advisor's token rates.
 
 **Requirements** [DOCS, advisor page read raw 2026-11-24]: the Anthropic API, Claude Platform on AWS or
 Claude Models on Google Cloud (Anthropic managed), the last two from Claude Code v2.1.300; not Bedrock,
