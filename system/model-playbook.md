@@ -68,10 +68,20 @@ guidance or the kit's inference.
   and intelligence*, "Compare models on cost per task").
 - **Same text, more tokens.** Haiku 5.5 uses the newer tokenizer: the same text counts as about 30% more
   tokens than on the previous Haiku. Size inputs from byte counts with that factor, not from an old count.
-- **Sonnet 4.5 deprecated 2026-09-30**, retiring 2026-11-30 on the Anthropic-operated platforms,
-  replacement `claude-sonnet-5-5`. Bedrock and Google Cloud (Google managed) set their own retirement
-  schedules (deprecations page, read raw 2026-11-30). It matters through the provider note below: on
-  Amazon Bedrock the `sonnet` alias still resolves to it.
+- **Sonnet 4.5 retired 2026-11-30** on the Anthropic-operated platforms (`claude-sonnet-4-5-20250929`
+  and `claude-sonnet-4-5`; requests now return an error), replacement `claude-sonnet-5-5`. It stays
+  available as a deprecated model on Amazon Bedrock (`bedrock-runtime`) only (deprecations page, models
+  overview and API release notes of November 30, 2026, read raw 2026-12-07). It matters through the
+  provider note below: on Amazon Bedrock the `sonnet` alias still resolves to it.
+- **A 1M window does not mean a session runs to 1M.** From Claude Code v2.1.334 a session on a current
+  native-1M model (the Fable models, Sonnet 5 and later, Haiku 5.5, Opus 4.7 and later) uses `auto`,
+  which is 400K: compaction runs at about 367K tokens. Desktop and cloud scheduled tasks, self-hosted
+  environments and a resumed conversation already past 400K get 1M; more than about 180K tokens of system
+  prompt, tools and instruction files per request raises the window for that conversation. `/autocompact
+  1M` opts the current model out; a `modelSettings` entry with `autoCompactWindow` in a repository's
+  `.claude/settings.json`, or `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, does it for later sessions
+  (model-config page, read raw 2026-12-07). Size a single-session task against the window it will
+  actually get, not the model's 1M.
 - Cache reads cost 10% of base input - 2.5% on Fable 5.2 ($0.20), 5% on Opus 5.5 and Sonnet 5.5 (Sonnet
   5.5's cache reads were halved to $0.10 on 2026-10-07). Batch API is 50% off.
 - **Legacy, still available**: Fable 5.1 ($10 / $50) and Fable 5, selected by model id only; Opus 5
@@ -781,7 +791,7 @@ sub-agents, agent-teams, env-vars, settings-reference):
 - Claude Code environment variables - https://code.claude.com/docs/en/env-vars
 - Claude Code settings reference - https://code.claude.com/docs/en/settings-reference
 - Introducing Claude Sonnet 5.5 (Claude Code default effort; the `max` footnote) - https://www.anthropic.com/claude-sonnet-5-5
-- Model deprecations (60-day notice; Sonnet 4.5 deprecation) - https://platform.claude.com/docs/en/about-claude/model-deprecations
+- Model deprecations (60-day notice; Sonnet 4.5 retirement) - https://platform.claude.com/docs/en/about-claude/model-deprecations
 - Automating eval design and hillclimbing with Claude (eval-design rules behind section 2, *Measuring a staffing change*; read 2026-10-30) - https://claude.dev/blog/automating-eval-design-and-hillclimbing/
 - Using Claude Code: Spending your effort (the low-then-high loop, section 7; read 2026-10-30) - https://claude.dev/blog/spending-your-effort/
 - Claude Code release notes v2.1.280 and v2.1.284, read with `gh api repos/anthropics/claude-code/releases/tags/<tag>`

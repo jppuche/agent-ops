@@ -8,7 +8,7 @@ Paths below are relative to the kit clone (source) and to the instance (destinat
 
 Copy into the instance: `system/model-playbook.md`, `system/model-measurements.md` and `system/agent-orchestration.md` into its `system/`.
 
-What changes in behaviour: on Google Cloud's Agent Platform and Microsoft Foundry the `sonnet` alias now runs the current Sonnet (Claude Code v2.1.332 or later; `system/model-playbook.md` sec 1), so agents staffed on `sonnet` there change model; a saved Fable advisor stays off until the usage-credits consent is accepted.
+What changes in behaviour: on Google Cloud's Agent Platform and Microsoft Foundry the `sonnet` alias now runs the current Sonnet (Claude Code v2.1.332 or later; `system/model-playbook.md` sec 1), so agents staffed on `sonnet` there change model; a saved Fable advisor stays off until the usage-credits consent is accepted. From Claude Code v2.1.334 an interactive session on a native-1M model compacts near 400K tokens unless `/autocompact 1M` or an `autoCompactWindow` setting says otherwise (`system/model-playbook.md` sec 1).
 
 ## Instances created before v0.12.0
 
