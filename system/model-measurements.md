@@ -51,7 +51,13 @@ unchanged. **Partly re-read 2026-11-30** (weekly freshness run): the model-confi
 the deprecations page, the advisor page and the Claude Code changelog 2.1.332, read raw. Changed: the
 provider alias table (v2.1.332: Agent Platform and Foundry `sonnet` to Sonnet 5.5, Foundry `opus` to Opus
 5.5, a Mantle row), the Sonnet 4.5 retirement scope, and the Fable advisor before usage-credits consent.
-The models overview, prices and effort defaults were not re-read, so `last_verified` stays 2026-11-24.
+The models overview, prices and effort defaults were not re-read, so `last_verified` stays 2026-11-24. **Partly re-read
+2026-12-07** (weekly freshness run): the models overview, pricing, deprecations, Haiku 5.5 overview and
+Sonnet 5.5 what's-new pages, the model-config page and the API release notes, read raw as section
+diffs. Changed: Sonnet 4.5 is retired (2026-11-30) everywhere except Amazon Bedrock (`bedrock-runtime`),
+and the auto-compact window on native-1M models is 400K by default from Claude Code v2.1.334. Ids, prices,
+context, max output and retirement dates in section 1 match; effort defaults, thinking, knowledge cutoff
+and latency were not re-read, so `last_verified` stays 2026-11-24.
 
 ## Staffing measurements
 
