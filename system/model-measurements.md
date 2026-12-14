@@ -57,7 +57,14 @@ Sonnet 5.5 what's-new pages, the model-config page and the API release notes, re
 diffs. Changed: Sonnet 4.5 is retired (2026-11-30) everywhere except Amazon Bedrock (`bedrock-runtime`),
 and the auto-compact window on native-1M models is 400K by default from Claude Code v2.1.334. Ids, prices,
 context, max output and retirement dates in section 1 match; effort defaults, thinking, knowledge cutoff
-and latency were not re-read, so `last_verified` stays 2026-11-24.
+and latency were not re-read, so `last_verified` stays 2026-11-24. **Partly re-read 2026-12-14** (weekly
+freshness run): the models overview, pricing, model-config, prompting pages for Fable 5.2 and Opus 5.5,
+the Fable 5.2 what's-new page and the Claude Code changelog 2.1.339-2.1.346, read raw as section diffs.
+Changed: a `cryptanalysis` refusal category, and Claude Code (v2.1.345) switching a message it flags
+there from Fable 5.2 to Fable 5.1 and from Opus 5.5 to Opus 5 (section 4); an `/autocompact` size saved
+to a claude.ai account for most cloud sessions (section 1); `lockedEffortLevel` (section 7). Ids,
+prices, context, max output and the provider alias table in section 1 match; effort defaults, thinking,
+knowledge cutoff, latency and retirement dates were not re-read, so `last_verified` stays 2026-11-24.
 
 ## Staffing measurements
 
