@@ -80,8 +80,11 @@ guidance or the kit's inference.
   prompt, tools and instruction files per request raises the window for that conversation. `/autocompact
   1M` opts the current model out; a `modelSettings` entry with `autoCompactWindow` in a repository's
   `.claude/settings.json`, or `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, does it for later sessions
-  (model-config page, read raw 2026-12-07). Size a single-session task against the window it will
-  actually get, not the model's 1M.
+  (model-config page, read raw 2026-12-07). Signed in with a claude.ai subscription, `/autocompact` with a
+  size (Claude Code v2.1.340 or later in a terminal or VS Code) also saves it to the account for the
+  current model, and most cloud sessions follow it; cloud scheduled tasks, project threads and
+  self-hosted sessions do not (model-config page, read raw 2026-12-14). Size a single-session task
+  against the window it will actually get, not the model's 1M.
 - Cache reads cost 10% of base input - 2.5% on Fable 5.2 ($0.20), 5% on Opus 5.5 and Sonnet 5.5 (Sonnet
   5.5's cache reads were halved to $0.10 on 2026-10-07). Batch API is 50% off.
 - **Legacy, still available**: Fable 5.1 ($10 / $50) and Fable 5, selected by model id only; Opus 5
@@ -434,9 +437,13 @@ Claude Fable 5.2, read raw 2026-11-10. None of this is measured by the kit]:
   nearby problems instead of fixing them. Told the codebase is its own, it merges repeated code and
   makes related fixes unasked - with about 1.5x the output tokens and changes nobody requested, some
   left out of its summary. Say which you want, and review the diff, not the summary.
-- **Refusals**: safety classifiers can return `stop_reason: "refusal"` with a category (`cyber`, `bio`,
-  `frontier_llm`, `reasoning_extraction`, `general_harms`). In Claude Code a flagged request falls back
-  to another model automatically. `reasoning_extraction` matters for prompts: do not ask an agent to
+- **Refusals**: safety classifiers can return `stop_reason: "refusal"` with a category (`cyber`,
+  `cryptanalysis`, `bio`, `frontier_llm`, `reasoning_extraction`, `general_harms`). In Claude Code a
+  flagged request falls back to another model automatically. `cryptanalysis` is a narrow safeguard, on
+  Fable 5.2 and Opus 5.5, for research aimed at breaking widely used cryptography (some benign math
+  research trips it too; the Cyber Verification Program does not lift it), and from Claude Code v2.1.345
+  such a message switches Fable 5.2 to Fable 5.1 and Opus 5.5 to Opus 5: the turn runs on a legacy model
+  (prompting pages for Fable 5.2 and Opus 5.5, changelog 2.1.345, read raw 2026-12-14). `reasoning_extraction` matters for prompts: do not ask an agent to
   reproduce its internal reasoning in its answer - ask for evidence, locators and conclusions.
 - **Long tool chains can pass with little user-facing text.** Where a person is watching, ask for a
   one-line update every few tool calls.
@@ -576,7 +583,7 @@ verdict**, not an instruction to hand the reviewer.
 | This session | `/model`; `/effort` (Enter = save as that model's default, `s` = this session only, `auto` = clear the saved level; `max` is always session-only) |
 | Per model, persistent | `modelSettings` -> `<model-id>` -> **`effortLevel`** in `settings.json` - where `/effort` writes. A hand-written `effort` key there is silently ignored |
 | One session, at launch | the `--effort` flag - beats saved levels, but a subagent's pinned `effort:` still wins over it |
-| Highest priority | the `CLAUDE_CODE_EFFORT_LEVEL` env var - overrides `--effort`, `/effort`, saved levels and a subagent's pinned `effort:` (raw page, 2026-10-01: frontmatter effort overrides "the session level but not the environment variable"). A `maxEffortLevel` cap still applies over every source, the env var included |
+| Highest priority | the `CLAUDE_CODE_EFFORT_LEVEL` env var - overrides `--effort`, `/effort`, saved levels and a subagent's pinned `effort:` (raw page, 2026-10-01: frontmatter effort overrides "the session level but not the environment variable"). A `maxEffortLevel` cap still applies over every source, the env var included. From v2.1.340 an admin can also lock the organization's effort level with `lockedEffortLevel` in managed settings (changelog 2.1.340, read raw 2026-12-14): if a role's pinned `effort:` seems ignored, check for it |
 | One subagent definition | `model:` and `effort:` in its YAML frontmatter (`.claude/agents/*.md`) |
 | One Agent-tool call | the call's own `model` parameter - wins over the definition |
 | One Agent-tool call, effort | the call's own `effort` parameter (Claude Code v2.1.292 or later, non-fork subagents): overrides the definition's `effort:` and stays in effect when the subagent is resumed. `CLAUDE_CODE_EFFORT_LEVEL` still wins over it |
