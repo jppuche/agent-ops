@@ -336,7 +336,7 @@ The first three form the minimum of a full validation gate. Every role ends with
 - **Effort**: Claude Code's reasoning-depth setting (`low` to `max`); the kit pins it per role.
 - **Configuration card**: the written answer to "how is this work organized", in `docs/status.md`.
 - **Hand-back**: a subagent's final report. **Closing lines**: the `CHECKED:` / `NOT CHECKED:` lines it must end with.
-- **Fable**: Anthropic's top model tier, above Opus. **Advisor**: `/advisor`, consulting a stronger model at decision points.
+- **Fable**: Anthropic's top model tier, above Opus. **Advisor**: `/advisor`, consulting a stronger model at decision points (deprecated in Claude Code, off from 2027-01-05; the kit no longer proposes it).
 - **Tier**: which roles a project gets (`core` 5, `build` 7).
 - **Domain kit** (`--domain`): an optional layer of extra folders and docs for one kind of work; none ships here.
 

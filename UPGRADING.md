@@ -6,9 +6,9 @@ Paths below are relative to the kit clone (source) and to the instance (destinat
 
 ## Changes after v0.12.0 (unreleased)
 
-Copy into the instance: `system/model-playbook.md`, `system/model-measurements.md` and `system/agent-orchestration.md` into its `system/`.
+Copy into the instance: `system/model-playbook.md`, `system/model-measurements.md`, `system/agent-orchestration.md` and `system/claude-md-guide.md` into its `system/`; `skills/agent-dispatch/SKILL.md` into the installed skill (re-run `setup.ps1`). In its `CLAUDE.md`, replace the *Advisor* line with the template's.
 
-What changes in behaviour: on Google Cloud's Agent Platform and Microsoft Foundry the `sonnet` alias now runs the current Sonnet (Claude Code v2.1.332 or later; `system/model-playbook.md` sec 1), so agents staffed on `sonnet` there change model; a saved Fable advisor stays off until the usage-credits consent is accepted. From Claude Code v2.1.334 an interactive session on a native-1M model compacts near 400K tokens unless `/autocompact 1M` or an `autoCompactWindow` setting says otherwise (`system/model-playbook.md` sec 1). An unattended run in `acceptEdits` mode on Claude Code v2.1.340 or later asks before every `mv` and needs an allow rule such as `Bash(mv *)` (`system/agent-orchestration.md` sec 6).
+What changes in behaviour: on Google Cloud's Agent Platform and Microsoft Foundry the `sonnet` alias now runs the current Sonnet (Claude Code v2.1.332 or later; `system/model-playbook.md` sec 1), so agents staffed on `sonnet` there change model; a saved Fable advisor stays off until the usage-credits consent is accepted. From Claude Code v2.1.334 an interactive session on a native-1M model compacts near 400K tokens unless `/autocompact 1M` or an `autoCompactWindow` setting says otherwise (`system/model-playbook.md` sec 1). An unattended run in `acceptEdits` mode on Claude Code v2.1.340 or later asks before every `mv` and needs an allow rule such as `Bash(mv *)` (`system/agent-orchestration.md` sec 6). The advisor in Claude Code turns off from 2027-01-05 (Claude subscriptions and Console accounts; later on some cloud providers): a project whose *Working configuration* names an advisor loses it on that date with no error, so move that work to a stronger main model or a higher effort before then (`system/model-playbook.md` sec 8).
 
 ## Instances created before v0.12.0
 
