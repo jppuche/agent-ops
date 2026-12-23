@@ -484,11 +484,13 @@ in Claude Sonnet 5.6, read raw 2026-12-22. Vendor testing, none of it re-measure
   vendor text cut web calls and input tokens by 30 percent or more. When an answer is hard to find it
   can instead stop early: raise effort, and note *"A time limit in your system prompt can also make it
   stop early."* For `web-researcher` this cuts both ways: the turn cap and fetch budget bound the first,
-  `high` guards the second, and a track prompt never carries a time limit. **The research prefix still
-  carries the search nudge written for Sonnet 5.5** (below), which pushes toward more searching; the 5.6
-  page no longer lists the answers-from-training behaviour it was written against. The nudge stays,
-  because the prefix was fixture-tested with it and the kit does not edit a measured prompt on a vendor
-  page alone; it is the first thing to check when the role is re-measured.
+  `high` guards the second, and a track prompt never carries a time limit. **The role still carries a
+  search nudge adapted from the Sonnet 5.5 page** (below; in the body of `agents/web-researcher.md`,
+  outside the verbatim research prefix), which pushes toward more searching; the 5.6 page no longer
+  lists the answers-from-training behaviour it was written against. The nudge stays for now: no kit
+  test isolated its effect in either direction, and the kit does not edit a role prompt on a vendor
+  page alone. It is the first thing to test when the role is re-measured (with it, without it, and with
+  the vendor's Sonnet 5.6 text).
 - **It can stop to ask more than you want, and sometimes makes changes or sends messages nobody asked
   for.** In a
   subagent a question comes back as the final answer (as on Sonnet 5.5, below). The vendor's
@@ -525,7 +527,7 @@ because the Opus 5.6 page builds on it:
   verification agent a time budget or a "time matters" instruction.
 
 **Sonnet 5.5** (previous Sonnet; the `sonnet` alias from 2026-09-28 to 2026-12-21, still served by id).
-The search nudge in the research prefix and the damper below come from this page:
+The search nudge in `agents/web-researcher.md` (adapted) and the damper below come from this page:
 
 - Anthropic, verbatim: *"Existing Claude Sonnet 5 prompts should perform well without changes... For the
   hardest long-horizon work, an Opus model is the better choice."*
