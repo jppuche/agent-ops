@@ -10,22 +10,23 @@ when_to_use:
 when_not_to_use:
   - Domain questions (-> the project's own domain docs / lessons-learned.md)
   - Deciding HOW MANY agents and at what rigor (-> agent-orchestration.md; that doc designs the fan-out, this one staffs it)
-last_verified: 2026-11-24
+last_verified: 2026-12-22
 maintenance: living
 related_docs:
   - system/agent-orchestration.md - dispatch 2x2, vehicle menu, role library, verification contract
   - system/verification-contract.md - review-agent output protocol
   - skill agent-dispatch - the 60-second decision procedure (loads on demand)
   - system/templates/research-template.md - the research prefix every web delegation carries
-freshness_check: The lineup changed four times in seven weeks (Opus 5.5 on 2026-09-22, Sonnet 5.5 on 2026-09-28, Haiku 5.5 on 2026-10-07, Fable 5.2 on 2026-11-09). Re-verify against platform.claude.com/docs/en/about-claude/models/overview and the per-model prompting page before trusting any number here. Treat anything older than a few weeks as a hypothesis.
+freshness_check: The lineup changed five times in thirteen weeks (Opus 5.5 on 2026-09-22, Sonnet 5.5 on 2026-09-28, Haiku 5.5 on 2026-10-07, Fable 5.2 on 2026-11-09, Opus 5.6 and Sonnet 5.6 on 2026-12-21). Re-verify against platform.claude.com/docs/en/about-claude/models/overview and the per-model prompting page before trusting any number here. Treat anything older than a few weeks as a hypothesis.
 ---
 
 # Model + Effort Playbook
 
-**Last re-verified 2026-11-24** against the vendor pages listed under [Sources](#sources), each read raw.
+**Last re-verified 2026-12-22** against the vendor pages listed under [Sources](#sources), each read raw.
 What was re-read on each date, and every measurement behind a **measured** row, is in
-`system/model-measurements.md`. The kit has measured nothing on Fable 5.2: every Fable row is vendor
-guidance or the kit's inference.
+`system/model-measurements.md`. The kit has measured nothing on Fable 5.2, Opus 5.6 or Sonnet 5.6: every
+row for them is vendor guidance or the kit's inference, and the rows measured on Opus 5.5 and Sonnet 5.5
+are history since 2026-12-21 (section 2, *When a measured row's model is superseded*).
 
 - **[DOCS]** = from a vendor page, **read raw or quoted verbatim**. WebFetch passes pages through a
   summarizing model: fetch the raw markdown (the `.md` form of a `code.claude.com` page, with `curl` when
@@ -38,23 +39,43 @@ guidance or the kit's inference.
 
 ## 1. The lineup [DOCS]
 
-| | Fable 5.2 | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+| | Fable 5.2 | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
 |---|---|---|---|---|
 | Built for | demanding reasoning, long-horizon agentic work | long-running agentic coding and knowledge work | best speed / intelligence combination | high-volume, latency-sensitive work: classification, routing, extraction, subagent tasks |
-| API id | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |
-| Price in / out per MTok | $8 / $40 (fast mode $16 / $80) | $4 / $20 (fast mode $8 / $40) | $2 / $10 | $0.10 / $0.50, or $0.50 / $2.50 on a prompt over 100K tokens (see below) |
+| API id | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5` |
+| Price in / out per MTok | $8 / $40 (fast mode $16 / $80) | $4 / $20 (fast mode $8 / $40 - at launch on Google Cloud only) | $2 / $10 | $0.10 / $0.50, or $0.50 / $2.50 on a prompt over 100K tokens (see below) |
 | Context / max output | 1M / 128K | 1M / 128K | 1M / 128K | 1M / 128K |
-| Thinking | adaptive, always on | adaptive, always on | adaptive | adaptive (always on in Claude Code) |
-| Default effort - **API** | `high` | **`medium`** | `high` | **`medium`** |
+| Thinking | adaptive, always on | adaptive, always on | adaptive, always on | adaptive (always on in Claude Code) |
+| Default effort - **API** | `high` | **`medium`** | **`medium`** | **`medium`** |
 | Default effort - **Claude Code** | **`medium`** | **`medium`** | **`medium`** | **`medium`** |
-| Reliable knowledge cutoff | Jun 2026 | Jun 2026 | Jun 2026 | Jun 2026 |
+| Reliable knowledge cutoff | Jun 2026 | Oct 2026 | Oct 2026 | Jun 2026 |
 | Latency | moderate | moderate | fast | fastest |
-| Retirement, not sooner than | 2027-11-09 | 2027-09-22 | 2027-09-28 | 2027-10-07 |
+| Retirement, not sooner than | 2027-11-09 | 2027-12-21 | 2027-12-21 | 2027-10-07 |
 
-- **Two default-effort rows on purpose.** Claude Code applies its own defaults, and for Fable 5.2 and
-  Sonnet 5.5 they differ from the API's. The Claude Code row is the one that applies to kit projects.
+- **Opus 5.6 and Sonnet 5.6 released 2026-12-21**, at the prices of the models they replace, and are
+  what `opus` and `sonnet` resolve to from Claude Code v2.1.354 (below). The vendor's summary of what
+  changed: Opus 5.6 reads sources more deeply and does more to check its work, with its clearest gains
+  in vision and spatial tasks; Sonnet 5.6 works more thoroughly than Sonnet 5.5 and, at default levels in
+  Claude Code, cost around 10 percent more (launch post and Prompting Claude Sonnet 5.6, read raw
+  2026-12-22). Section 4 has the behaviour that changes what the kit writes. **The kit has measured
+  nothing on either model.**
+- **Two things changed under the same alias.** Sonnet's API default effort went from `high` to `medium`
+  and its thinking can no longer be turned off (a request that tries returns a 400). And on both models
+  a level does not mean the same amount of thinking as on the 5.5 model it replaces (both what's-new
+  pages, read raw 2026-12-22): section 3.
+- **Opus 5.6 requires 30-day data retention** unless the organization is confirmed for zero data
+  retention with it; Opus 5.5 has no such requirement (API release notes of December 21, 2026 and What's
+  new in Claude Opus 5.6, read raw 2026-12-22). In Claude Code the default Opus is therefore now a model
+  that requires retention: a project under ZDR sets `ANTHROPIC_DEFAULT_OPUS_MODEL` to stay on Opus 5.5
+  (changelog 2.1.354). The models overview names only Opus 5.6 and Fable 5.2 in that warning, not
+  Sonnet 5.6.
+- **Two default-effort rows on purpose.** Claude Code applies its own defaults, and for Fable 5.2 they
+  differ from the API's. The Claude Code row is the one that applies to kit projects. A level or an
+  auto-compact window saved for Opus 5.5 or Sonnet 5.5 does not carry over: the 5.6 models start at
+  `medium` until it is set again with `/effort` or `/autocompact` (changelog 2.1.354, read raw
+  2026-12-22).
 - **Fable 5.2 released 2026-11-09**, cheaper than Fable 5.1 ($10 / $50) and, per the vendor, up to 30%
-  faster. It is what the `fable` alias resolves to from Claude Code v2.1.321. No Fable model is the
+  faster (launch post, read 2026-11-10; the one statement in this section not re-read on 2026-12-22). It is what the `fable` alias resolves to from Claude Code v2.1.321. No Fable model is the
   default on any plan: it is always an explicit choice (`/model fable`).
 - **Haiku 5.5 released 2026-10-07** and is what the `haiku` alias resolves to on the Anthropic API. It is
   the first Haiku with effort levels (`low` to `max`). Reference the `haiku` alias, never the id, so a
@@ -62,17 +83,17 @@ guidance or the kit's inference.
 - **Haiku 5.5 is priced by prompt length - a cost slope, not a cliff.** A request whose prompt (input +
   cache read + cache write) exceeds 100K tokens pays $0.50 / $2.50 instead of $0.10 / $0.50 (cache read
   $0.05 instead of $0.01, 5-minute cache write $0.625 instead of $0.125); each request is priced on its
-  own. Even above the line it costs 1/4 of Sonnet 5.5 on input, output and cache writes, and 1/2 on cache
+  own. Even above the line it costs 1/4 of Sonnet 5.6 on input, output and cache writes, and 1/2 on cache
   reads. **Splitting work to stay under 100K is not a rule**: price the whole task, orchestrator turns
   included, and compare models on cost per completed task, not per token (vendor: *Optimizing for cost
   and intelligence*, "Compare models on cost per task").
 - **Same text, more tokens.** Haiku 5.5 uses the newer tokenizer: the same text counts as about 30% more
   tokens than on the previous Haiku. Size inputs from byte counts with that factor, not from an old count.
 - **Sonnet 4.5 retired 2026-11-30** on the Anthropic-operated platforms (`claude-sonnet-4-5-20250929`
-  and `claude-sonnet-4-5`; requests now return an error), replacement `claude-sonnet-5-5`. It stays
-  available as a deprecated model on Amazon Bedrock (`bedrock-runtime`) only (deprecations page, models
-  overview and API release notes of November 30, 2026, read raw 2026-12-07). It matters through the
-  provider note below: on Amazon Bedrock the `sonnet` alias still resolves to it.
+  and `claude-sonnet-4-5`; requests now return an error), replacement now `claude-sonnet-5-6`. It stays
+  available as a deprecated model on Amazon Bedrock (`bedrock-runtime`) only (deprecations page and
+  models overview, read raw 2026-12-22). It matters through the provider note below: in the Bedrock
+  regions that keep an older version, the `sonnet` alias can still resolve to it.
 - **A 1M window does not mean a session runs to 1M.** From Claude Code v2.1.334 a session on a current
   native-1M model (the Fable models, Sonnet 5 and later, Haiku 5.5, Opus 4.7 and later) uses `auto`,
   which is 400K: compaction runs at about 367K tokens. Desktop and cloud scheduled tasks, self-hosted
@@ -80,58 +101,90 @@ guidance or the kit's inference.
   prompt, tools and instruction files per request raises the window for that conversation. `/autocompact
   1M` opts the current model out; a `modelSettings` entry with `autoCompactWindow` in a repository's
   `.claude/settings.json`, or `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000`, does it for later sessions
-  (model-config page, read raw 2026-12-07). Signed in with a claude.ai subscription, `/autocompact` with a
+  (model-config page, read raw 2026-12-07, re-read 2026-12-22). Signed in with a claude.ai subscription, `/autocompact` with a
   size (Claude Code v2.1.340 or later in a terminal or VS Code) also saves it to the account for the
   current model, and most cloud sessions follow it; cloud scheduled tasks, project threads and
-  self-hosted sessions do not (model-config page, read raw 2026-12-14). Size a single-session task
+  self-hosted sessions do not (model-config page, read raw 2026-12-14, re-read 2026-12-22). Size a single-session task
   against the window it will actually get, not the model's 1M.
-- Cache reads cost 10% of base input - 2.5% on Fable 5.2 ($0.20), 5% on Opus 5.5 and Sonnet 5.5 (Sonnet
-  5.5's cache reads were halved to $0.10 on 2026-10-07). Batch API is 50% off.
+- Cache reads cost 10% of base input - 2.5% on Fable 5.2 ($0.20), 5% on Opus 5.6 and Opus 5.5 ($0.20)
+  and on Sonnet 5.6 and Sonnet 5.5 ($0.10). Batch API is 50% off (pricing page, read raw 2026-12-22).
+- **Previous generation, still served**: Opus 5.5 and Sonnet 5.5, at the same prices as their
+  successors, selected by model id only (`claude-opus-5-5`, `claude-sonnet-5-5`); retirement not sooner
+  than 2027-09-22 and 2027-09-28. They are what the kit's **measured** Opus and Sonnet rows were measured
+  on (section 2), and where some flagged 5.6 requests are re-run (section 4).
 - **Legacy, still available**: Fable 5.1 ($10 / $50) and Fable 5, selected by model id only; Opus 5
-  ($5 / $25, default `high`) and Sonnet 5 ($2 / $10, default `high`, knowledge to Jan 2026); the 4.x
-  line. The kit does not staff any of them. `Mythos 5.2` is the same model as Fable 5.2 with reduced
-  cybersecurity and biology safeguards, offered only to verified organizations: ignore it. (The Opus 5
-  and Sonnet 5 figures in this bullet and the date of the Sonnet 5.5 cache-read cut come from the
-  2026-09 and 2026-10 readings; they were not re-read on 2026-11-10.)
+  ($5 / $25, default `high`) and Sonnet 5 ($2 / $10, default `high`); the 4.x line. The kit does not
+  staff any of them. `Mythos 5.2` is the same model as Fable 5.2 with reduced cybersecurity and biology
+  safeguards, offered only to verified organizations: ignore it. (Prices and API effort defaults in this
+  bullet were re-read on 2026-12-22.)
 
-**How Claude Code resolves the aliases** (Anthropic API provider): `opus` -> Opus 5.5, `sonnet` ->
-Sonnet 5.5, `haiku` -> Haiku 5.5, `fable` -> Fable 5.2, `best` -> the same model as `opus` (since
+**How Claude Code resolves the aliases** (Anthropic API provider): `opus` -> Opus 5.6, `sonnet` ->
+Sonnet 5.6, `haiku` -> Haiku 5.5, `fable` -> Fable 5.2, `best` -> the same model as `opus` (since
 v2.1.321; earlier builds resolved `best` to the Fable model). **This is provider-dependent**
-(model-config page, read raw 2026-11-30; the rows below hold from Claude Code v2.1.332):
+(model-config page, read raw 2026-12-22; the rows below hold from Claude Code v2.1.354):
 
 | Provider | `opus` | `sonnet` | `haiku` |
 |---|---|---|---|
-| Anthropic API | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
-| Claude Platform on AWS | Opus 5.5 | Sonnet 4.6 | previous Haiku |
-| Claude Models on Google Cloud (Anthropic managed) | Opus 5.5 | Sonnet 5.5 | previous Haiku |
-| Amazon Bedrock | Opus 5.5 | Sonnet 4.5 | previous Haiku |
-| Mantle alone | Opus 5.5 | Sonnet 5 | previous Haiku |
-| Google Cloud's Agent Platform, Microsoft Foundry | Opus 5.5 | Sonnet 5.5 | previous Haiku |
+| Anthropic API | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
+| Claude Platform on AWS | Opus 5.6 | Sonnet 5.6 | previous Haiku |
+| Claude Models on Google Cloud (Anthropic managed) | Opus 5.6 | Sonnet 5.6 | previous Haiku |
+| Amazon Bedrock, including Mantle | Opus 5.6 | Sonnet 5.6 | previous Haiku |
+| Google Cloud's Agent Platform, Microsoft Foundry | Opus 5.6 | Sonnet 5.6 | previous Haiku |
+| Claude apps gateway | set by the gateway | set by the gateway | previous Haiku if the gateway offers it, otherwise the newest Haiku it offers |
 
-Before v2.1.332, `sonnet` resolved to Sonnet 4.5 on Google Cloud's Agent Platform and Foundry, and
-`opus` to Opus 4.6 on Foundry. From v2.1.332 Foundry's `default` is Sonnet 5.5 (deploy `claude-sonnet-5-5`
-or set `ANTHROPIC_DEFAULT_SONNET_MODEL`), and sessions moved to Sonnet 5 or 5.5 on Bedrock Mantle, Agent
-Platform or Foundry start in auto mode when no mode is set (`disableAutoMode` set to `"disable"` stops
-it) (Claude Code changelog 2.1.332, read raw 2026-11-30).
+**An alias can still give an earlier version than its row** (same page, and Claude Code changelog
+2.1.354, read raw 2026-12-22):
 
-In Claude apps gateway sessions `fable` resolves to Fable 5. **It is also version-dependent**: Opus 5.5
-requires Claude Code v2.1.280 or later, Sonnet 5.5 v2.1.284 or later, Haiku 5.5 v2.1.293 or later, and
-Fable 5.2 v2.1.321 or later; an older build resolves to the previous model. Check your version before trusting the table. Kit
-agent definitions use aliases, so they follow the current model without an edit - and would silently
-run one or two generations back on another provider. **Every Haiku row in this playbook assumes the
+- **Enterprise plans**: Opus 5.6 and Sonnet 5.6 are off until an admin allows them, and the default
+  stays on Opus 5.5 for now; `opus`, `sonnet` and saved 5.5 picks use the new models only after that.
+- **Amazon Bedrock**: on the Mantle endpoint, where the 5.6 models are not available yet, and in the
+  regions that keep an older version (EU and Asia Pacific regions on the Invoke API can keep Opus 5.5 and
+  Sonnet 4.5).
+- **Claude apps gateway**: it stays on the 5.5 models until an admin lists the 5.6 ones.
+- **Fast mode on**: with a saved `opus` alias, new terminal and VS Code sessions stay on Opus 5.5 where
+  Opus 5.6 cannot run fast.
+- **An account without the new model** on Claude Platform on AWS, Claude Models on Google Cloud
+  (Anthropic managed) or Bedrock Mantle is switched to an older Opus or Sonnet.
+
+A pick of Opus 5.5 or Sonnet 5.5 saved to the account moved to 5.6; model ids written in settings files
+stayed. To stay on the earlier model, name it (`/model claude-opus-5-5`). On Microsoft Foundry the
+`default` is Sonnet 5.6 (deploy `claude-sonnet-5-6` or set `ANTHROPIC_DEFAULT_SONNET_MODEL`). Terminal
+and VS Code sessions moved to Sonnet 5.6 on Amazon Bedrock start in auto mode when no mode is set
+(`disableAutoMode` set to `"disable"` stops it).
+
+In Claude apps gateway sessions `fable` resolves to Fable 5. **It is also version-dependent**: Opus 5.6
+and Sonnet 5.6 require Claude Code v2.1.354 or later, Haiku 5.5 v2.1.293 or later, and Fable 5.2 v2.1.321
+or later; an older build resolves to the previous model. Check your version before trusting the table.
+Kit agent definitions use aliases, so they follow the current model without an edit. **That is how every
+`opus` and `sonnet` role moved to a 5.6 model on 2026-12-21 with no change in the kit** (section 2 says
+what that does to the measured rows), and why a role would silently run a generation back wherever one of
+the exceptions above applies. **Every Haiku row in this playbook assumes the
 Anthropic API**: on the other providers `haiku` is the previous generation, with a 200K window and no
 effort parameter, and none of the kit's Haiku measurements apply to it. The kit does not support it:
 on another provider, staff the Haiku roles on `sonnet`.
 
 ## 2. Which model [DOCS + PROJECT]
 
-Anthropic's rule, verbatim (re-read 2026-11-10): *"If you're unsure which model to use, start with
-Claude Opus 5.5 for most workloads. Use Claude Fable 5.2 for demanding reasoning and long-horizon
-agentic work, or when your evals on Claude Opus 5.5 at higher effort still fall short."*
+Anthropic's rule, verbatim (models overview, re-read raw 2026-12-22): *"If you're unsure which model to
+use, start with Claude Opus 5.6 for most workloads. Use Claude Fable 5.2 for demanding reasoning and
+long-horizon agentic work, or when your evals on Claude Opus 5.6 at higher effort still fall short."*
 
 The rule has two triggers for Fable, and the kit uses both: the **kind of work** (demanding reasoning,
 long-horizon agentic work, ambiguous problems), or **Opus at raised effort has actually failed**. A
 hunch that a routine task is hard is neither.
+
+**Where Opus 5.6 sits against Fable 5.2** [DOCS: launch post of 2026-12-21 and *Getting the most out of
+Opus 5.6* (claude.dev, 2026-12-21), read 2026-12-22; vendor benchmarks and one team's starting guide,
+not kit measurements]. The rule above did not change, but the gap it rests on did: on the launch post's
+benchmark table Opus 5.6 scores above Fable 5.2 on each of the eleven rows that carry both (one of them
+against Mythos 5.2), agentic coding included (57.6% against 50.2% on FrontierCode 2.0, both at `xhigh`;
+read from the post's HTML reduced to text). The vendor's own starting guide gives Opus 5.6 the work with
+drawings, screenshots, 3D or a mouse, open problems with a score to beat, and common features and bug
+fixes at `medium`; it keeps Fable 5.2 for *"Managing a large team of agents, or days of unattended
+work"*; and for a prompt that already works on Opus 5.5 it says to run both and compare time and cost
+before switching. The verbatim rule still names Fable for demanding reasoning, so the two sources do
+not say the same thing. **Whether part of the open-ended row below moves to Opus is a maintainer
+decision that this entry does not take** [PROJECT, unmeasured]: the kit has compared the two on nothing.
 
 **When a model is not good enough for a task, escalate in this order** [DOCS, *Which Claude model should
 you build with?*, claude.dev, 2026-11-09]:
@@ -155,13 +208,25 @@ orchestrator in Opus 5.5's place cost 19% more at about the same score. Haiku 5.
 benchmark were an alternative to lowering effort, not better: added to Opus 5.5 at `medium`, they cut cost
 per attempt by 32% and the pass rate by about 4 points. So the usual card for bulk work that outgrows one
 context is an Opus orchestrator with Sonnet workers; Fable as the orchestrator is for the open-ended
-judgment below, not for the fan-out itself.
+judgment below, not for the fan-out itself. **Every figure in this paragraph is for the 5.5 models**:
+on 2026-12-22 the page carried no Opus 5.6 or Sonnet 5.6 measurement, so read the ratios as the previous
+generation's until the vendor or the kit re-runs them.
 
 **When a measured row's model is superseded** [PROJECT]. A **measured** row holds for the model id it was
 measured on. Once the alias moves to a newer model, the row's figures are history: treat the row as
 vendor guidance until it is re-measured, say so where it is used, and keep the alias (the older model
 retires on its own date). Pin the measured id instead only while it is still served and the decision
 hinges on the measured figure; re-measure before that id's retirement date (section 1).
+
+**Applied on 2026-12-21** [PROJECT]. `opus` and `sonnet` now resolve to Opus 5.6 and Sonnet 5.6, so the
+rows below that were **measured** or **observed** on Opus 5.5 or Sonnet 5.5 are history: the
+`adversarial-reviewer` effort A/B, the vision pass, and the Sonnet arm of the `web-researcher` provenance
+test. Each says so in its row. The kit keeps the aliases and pins no 5.5 id, because none of those
+decisions hinges on a figure a 5.6 model is likely to reverse (each one chose the default effort or kept
+the incumbent), and the vendor tells users to keep their 5.5 prompts and re-test effort. The three Haiku
+rows were measured on the model those roles still run on; what aged in them is the comparison arm, not
+the result. What is owed: the effort pins on the `opus` and `sonnet` roles re-tested on the 5.6 models
+(section 3), before the 5.5 ids retire (2027-09-22 and 2027-09-28).
 
 ### The orchestrator is Opus or Fable [DOCS + PROJECT]
 
@@ -178,9 +243,10 @@ page, 2026-11-10]:
   Claude Code, off from 2027-01-05), or the
   **orchestrator** that delegates simpler tasks to smaller models.
 - On the vendor's own coding benchmark, Fable 5.2 at `high` scored about level with Opus 5.5 at `max`
-  for roughly half the cost per task. One vendor benchmark, not a kit measurement - but it means "Opus
-  at `xhigh` or `max`" is no longer the obviously cheaper step before Fable on hard work. Compare cost
-  per completed task.
+  for roughly half the cost per task. One vendor benchmark about the previous Opus, not a kit
+  measurement: it said "Opus at `xhigh` or `max`" was not the obviously cheaper step before Fable on
+  hard work. With Opus 5.6 ahead of Fable 5.2 on the launch table (above), that comparison is open
+  again in both directions. Compare cost per completed task on your own work.
 
 **Switching the main model mid-session has a price** [DOCS, *Preserved thinking*, "Switching models
 mid-conversation", read raw 2026-11-11; the cache and `/compact` advice is from the claude.dev post above]:
@@ -188,12 +254,16 @@ mid-conversation", read raw 2026-11-11; the cache and `/compact` advice is from 
 - **The prompt cache belongs to the model that wrote it.** The first turn on the new model pays the
   cache-write price on the whole conversation. Switch at a natural break: run `/compact` first, or start
   a new session from a short written plan.
-- **A move down loses the earlier reasoning.** A model reads its own thinking blocks and those of a
-  fixed set of others; blocks it cannot read are dropped without an error. Opus 5.5 reads Sonnet 5.5's
-  and Haiku 5.5's; Fable 5.2 reads all three; **no other model reads Fable 5.2's**. So Fable to Opus (a
-  planning session handed down for execution) continues without the reasoning behind the plan, and the
-  model re-creates what it needs at the cost of output tokens. Put the decisions in a file before you
-  switch down; what is only in the thinking does not travel.
+- **Reasoning travels in fewer directions than the model ranking suggests.** A model reads its own
+  thinking blocks and those of a fixed set of others; blocks it cannot read are dropped without an
+  error. From the page's table (re-read raw 2026-12-22): Opus 5.6 reads Fable 5.2's, Sonnet 5.6's, Haiku
+  5.5's and the 5.5 models'; Sonnet 5.6 reads Opus 5.5's, Sonnet 5.5's and Haiku 5.5's; Fable 5.2 reads
+  the 5.5 models' and Haiku 5.5's. **Besides the model that wrote them, no model reads Opus 5.6's
+  blocks, and only Opus 5.6 reads Sonnet 5.6's or Fable 5.2's.** So Fable to Opus (a planning session
+  handed down for execution) now keeps the reasoning behind the plan, while Opus to Fable (escalating a
+  stuck session) and Opus to Sonnet continue without it, and the model re-creates what it needs at the
+  cost of output tokens. Put the decisions in a file before any switch; what is only in the thinking may
+  not travel.
 
 **A bounded round handed to a fresh Opus session** [PROJECT, **observed, one run**, 2026-11-14; not
 measured]. A Fable main session wrote a brief; a new Opus session ran one research round end to end -
@@ -231,7 +301,8 @@ What changes for the kit when the main session is Fable [PROJECT]:
   usage credits is billed without asking (model-config page, read raw 2026-11-24), so the guard is what
   the project dispatches, not the prompt.
 - **Fable needs 30-day data retention**: it is not available under zero data retention unless Anthropic
-  authorizes it (API release notes, 2026-11-09). A project under ZDR cannot staff `fable`.
+  authorizes it (API release notes, 2026-11-09). A project under ZDR cannot staff `fable`, and since
+  2026-12-21 it cannot take the default `opus` either without the same confirmation (section 1).
 
 What changes when the main session is Opus: nothing in the roles. Section 8 described a Fable advisor at
 decision points; Claude Code deprecated the advisor (off from 2027-01-05), so where Opus is not enough
@@ -241,23 +312,24 @@ How the kit staffs it [PROJECT] - rewrite the "Job" column for your project's jo
 
 | Job | Model | Effort | Why |
 |---|---|---|---|
-| Main session / orchestrator, routine scope (a ticket, a defined change, day-to-day analysis) | Opus 5.5 | `medium` (its default) | vendor: at `medium` it "matches or exceeds Opus 5 at `high` on coding and knowledge-work evaluations" (model-config page) |
-| Main session / orchestrator, open-ended scope (project kickoff, architecture or method decisions, ambiguous root cause, multi-agent orchestration, long unattended work) | Fable 5.2 | `medium` (its Claude Code default) for interactive work; `high` for the long unattended part | vendor: most of the capability gain is already present at `high`; above it gains are uneven. At `low` and `medium` it stops early more often (section 4). **Not measured by the kit** |
-| A structural change with high error cost, or a full validation gate | Opus 5.5 | `high` | one level above default for the error cost. `xhigh` only where a measured gain exists: at a given level 5.5 thinks more per turn than Opus 5 did |
+| Main session / orchestrator, routine scope (a ticket, a defined change, day-to-day analysis) | Opus 5.6 | `medium` (its default) | vendor: *"Start with `medium`, the default"*, then test other levels on your own tasks, `low` included (effort page, read raw 2026-12-22). **Not measured by the kit** |
+| Main session / orchestrator, open-ended scope (project kickoff, architecture or method decisions, ambiguous root cause, multi-agent orchestration, long unattended work) | Fable 5.2 | `medium` (its Claude Code default) for interactive work; `high` for the long unattended part | vendor: most of the capability gain is already present at `high`; above it gains are uneven. At `low` and `medium` it stops early more often (section 4). **Not measured by the kit.** Since 2026-12-21 the vendor's benchmarks put Opus 5.6 above Fable 5.2 while its rule still names Fable for demanding reasoning (above): whether part of this row moves to Opus is an open maintainer decision, and the kit has not compared the two |
+| A structural change with high error cost, or a full validation gate | Opus 5.6 | `high` | one level above default for the error cost. Chosen on Opus 5.5 and not re-tested: Opus 5.6 checks more at every level (section 4), so `xhigh` only where a measured gain exists |
 | Fidelity verifier - `.claude/agents/fidelity-verifier.md` | Haiku 5.5 | `high`, pinned | **measured** (2026-10-09, `system/model-measurements.md`): 20/20 claims in all 3 runs of the A/B, about 23x cheaper than the Sonnet 5.5 `medium` incumbent and about 1.9x slower; then the pre-registered provenance test, 12/12 in all 3 runs with 0 fabrications, the same as the incumbent. `high`, not lower: the lower the effort, the more Haiku 5.5 stops early on long tasks (section 4). Both tests were at the ceiling for both arms: a tie on that material, not evidence that Haiku matches Sonnet on harder checks (`system/model-measurements.md`, *Measuring a staffing change*) - add cases below the ceiling before relying on it there. The role forbids secondary facts it did not read in the artifact or a command output, and evidence taken from its own context |
-| Adversarial reviewer - `.claude/agents/adversarial-reviewer.md` | Opus 5.5 | `medium`, pinned | **observed, one run per cell** (A/B on a real plan, `system/model-measurements.md`): the same criticals and HIGHs as `high`, in less time. For more coverage, add a second reviewer with a different angle, not more effort |
-| Domain analyst - `.claude/agents/domain-analyst.md` | Opus 5.5 | `medium`, pinned | **not measured**: the default, by the rule in section 3. Same model as the adversarial reviewer, but a different angle and prompt - the pair is not two copies of one agent (`agent-orchestration.md` sec 1) |
-| Vision pass on a rendered output (screenshot, chart, page capture) | Opus 5.5 | `medium` | **observed, one run per cell**: 11/11 at `low`, `medium` and `high` (`system/model-measurements.md`). Past 2000 px wide the Read tool downscales the capture, so resolution - not effort - is the limit |
-| Executor (owns the substrate) | Opus 5.5 | `medium`, pinned | the default; raise it per task when the work is long-horizon |
+| Adversarial reviewer - `.claude/agents/adversarial-reviewer.md` | Opus 5.6 | `medium`, pinned | **observed on Opus 5.5, one run per cell; history since 2026-12-21** (A/B on a real plan, `system/model-measurements.md`): the same criticals and HIGHs as `high`, in less time. On Opus 5.6 the pin is the vendor's default, not a measurement. For more coverage, add a second reviewer with a different angle, not more effort |
+| Domain analyst - `.claude/agents/domain-analyst.md` | Opus 5.6 | `medium`, pinned | **not measured**: the default, by the rule in section 3. Same model as the adversarial reviewer, but a different angle and prompt - the pair is not two copies of one agent (`agent-orchestration.md` sec 1) |
+| Vision pass on a rendered output (screenshot, chart, page capture) | Opus 5.6 | `medium` | **observed on Opus 5.5, one run per cell; history since 2026-12-21**: 11/11 at `low`, `medium` and `high` (`system/model-measurements.md`). The vendor presents vision as Opus 5.6's clearest gain over 5.5, so the ceiling result is unlikely to have got worse; not re-run. Past 2000 px wide the Read tool downscales the capture, so resolution - not effort - is the limit |
+| Executor (owns the substrate) | Opus 5.6 | `medium`, pinned | the default; raise it per task when the work is long-horizon |
 | Operator (pre/post-flight) - `.claude/agents/operator.md` | Haiku 5.5 | `high`, pinned | **measured** (k = 3, 2026-10-09, `system/model-measurements.md`): 4/4 planted faults in all 3 runs, 0 false faults, about 8x cheaper than the Sonnet 5.5 `medium` incumbent and about 2.3x slower. It invented a secondary fact in 2 of 3 runs, so the role now requires every secondary fact to come from a command it ran |
 | Extractor - `.claude/agents/extractor.md`: transcribe / list / extract fields from named files; classify only by lookup against a key given in the prompt | Haiku 5.5 | `high`, pinned | **measured** (k = 3, 2026-10-09, 60-file corpus with 13 hard cases, `system/model-measurements.md`): within 1 error of the Sonnet 5.5 and Opus 5.5 arms on every run, at about 1/8 of Sonnet's cost and 1/24 of Opus's. `high` over `low` / `medium`: the narrowest cost spread and no coverage-line failure; `medium` once read every file whole and crossed the 100K tier. Subagent cost only - the orchestrator's integration turns were not priced. Never `xhigh` / `max` (section 4) |
-| Web researcher - `.claude/agents/web-researcher.md` | Sonnet 5.5 | `high`, pinned | never `low`: low effort cuts searching (documented for Fable 5.1) and checking (documented for Sonnet 5.5). At any level Sonnet 5.5 can answer from training when a search would catch a change - use the search nudge in section 4. **Measured** (2026-10-09, `system/model-measurements.md`): Haiku 5.5 at `high` with the date + nudge tied on accuracy and was about 6x cheaper, but failed the pre-registered provenance test - 3 fabricated events against 0 - so the role stays on Sonnet |
+| Web researcher - `.claude/agents/web-researcher.md` | Sonnet 5.6 | `high`, pinned | **measured on Sonnet 5.5; history since 2026-12-21** (2026-10-09, `system/model-measurements.md`): Haiku 5.5 at `high` with the date + nudge tied on accuracy and was about 6x cheaper, but failed the pre-registered provenance test - 3 fabricated events against 0 - so the role stayed on Sonnet. That result is about Haiku 5.5 and still keeps the role off it. What is unmeasured is Sonnet 5.6 at `high`, now one level above its default: the vendor says lower levels check less, that it *"sometimes makes many search and fetch calls to answer one question"*, and that on a hard question it can stop searching too early (section 4). The role's turn cap and fetch budget bound the first; watch for the second before lowering the pin. Never `low` |
 | Multi-hour unattended run | Fable 5.2 | `high` | the vendor's stated fit for `high`: "hard coding, research, agentic work, and long unattended runs" |
 
 **What the measurements decided** [PROJECT] - the tables, run counts, the provenance test and the
 eval-design checklist are in `system/model-measurements.md`. Each cost ratio is against that role's
 incumbent at the time, named in its row, and counts subagent tokens only: ratios are not comparable
-across rows.
+across rows. **All of it predates 2026-12-21**: the Haiku results are on the model those roles still
+run on; wherever a bullet compares against Sonnet or Opus, that arm was a 5.5 model.
 
 - `extractor`, `operator` and `fidelity-verifier` run on Haiku at `high`. `web-researcher` stays on
   Sonnet at `high`: Haiku tied on accuracy and failed the pre-registered provenance test (3 fabricated
@@ -284,33 +356,42 @@ across rows.
 | `max` | unconstrained token spend | deepest reasoning; frontier problems |
 | `xhigh` | extended, long-horizon | agentic / coding runs over 30 min, token budgets in the millions |
 | `high` | as many tokens as the task needs | complex reasoning, difficult coding, agentic tasks |
-| `medium` | balanced, moderate savings. **Default on Opus 5.5 and Haiku 5.5** (and on Fable 5.2 and Sonnet 5.5 in Claude Code) | agentic work balancing speed / cost / quality |
+| `medium` | balanced, moderate savings. **Default on Opus 5.6, Sonnet 5.6 and Haiku 5.5** (and on Fable 5.2 in Claude Code) | agentic work balancing speed / cost / quality |
 | `low` | most efficient, some capability loss | simple tasks, latency-sensitive work, subagents |
 
 Effort applies to *every* output token - thinking, prose, and tool calls. Lower effort means fewer and
 terser tool calls; higher effort means more of them, plus plan-before-acting narration.
 
-**What a level buys on Opus 5.5** [DOCS, *Optimizing for cost and intelligence*, SWE-bench Pro reference,
-read raw 2026-11-11; one vendor benchmark, not a kit measurement]: measured against `high`, `medium`
-scored about 2.5 points lower for about 70% of the cost per task; `low` about 8 points lower for about a
-third; `xhigh` about 1.4 points higher for 2.5 times the cost. The steep part of the curve is below
-`high`, which is why the kit raises to `xhigh` only on a measured gain.
+**What a level bought on Opus 5.5** [DOCS, *Optimizing for cost and intelligence*, SWE-bench Pro
+reference, re-read raw 2026-12-22; one vendor benchmark on the previous Opus, not a kit measurement]:
+measured against `high`, `medium` scored about 2.5 points lower for about 70% of the cost per task;
+`low` about 8 points lower for about a third; `xhigh` about 1.4 points higher for 2.5 times the cost.
+The steep part of that curve is below `high`, which is why the kit raises to `xhigh` only on a measured
+gain. **The page carries no such curve for Opus 5.6 or Sonnet 5.6 yet.** What the vendor has published
+for them is one benchmark in the launch post (FrontierCode 2.0, read 2026-12-22): at `medium` Opus 5.6
+scored 56% against Opus 5.5's 31% at a lower cost per run; Sonnet 5.6 scored 47% against Sonnet 5.5's
+15% at a higher cost ($0.59 against $0.37), and 42% at `low` for $0.48. One benchmark, chosen by the
+vendor: it says the 5.6 defaults are not a step down, not what a level buys on your work.
 
 **Gotchas that have teeth:**
 
-- **Level names do not transfer between models, and the 5.5 generation is where this bites.** Opus 5.5
-  defaults one level lower than Opus 5 did - the vendor's words: a request that omits `effort` "runs
-  one level lower than it did on Claude Opus 5". Yet Opus 5.5 at `medium` matches or beats Opus 5 at
-  `high`. So the default is not the downgrade it looks like. What the vendor says about carrying `high`
-  or `xhigh` over from Opus 5 is only this: expect longer turns and more output tokens. Whether that
-  also buys quality on your work is a measurement, not an assumption - start at the default and raise
-  where you measure a gain. Sonnet 5.5's levels are likewise recalibrated against Sonnet 5.
+- **Level names do not transfer between models, and every release so far has moved them.** For both
+  5.6 models the vendor's instruction is to start at `medium`, set it explicitly, and test other levels
+  on your own tasks. Opus 5.6: *"A level doesn't produce the same amount of thinking as on Claude Opus
+  5.5"*, and *"Use `low` where quality holds."* Sonnet 5.6: *"The levels' calibration is different from
+  Claude Sonnet 5.5's"*, its default is one level lower than Sonnet 5.5's, and `max` comes last because
+  it *"can use many more tokens without improving the result"* (effort page and both prompting pages,
+  read raw 2026-12-22). **So every `effort:` the kit pinned on an `opus` or `sonnet` role was chosen on
+  a 5.5 model and is a starting point on 5.6, not a result** (section 2). The same happened one
+  generation back: Opus 5.5 defaulted one level lower than Opus 5 and at `medium` matched or beat Opus 5
+  at `high`. Whether a higher level buys quality on your work is a measurement, not an assumption.
 - **`/effort` saves.** In Claude Code, `/effort` then Enter (or `/effort <level>`) stores the level as the
   default *for that model*, so it follows you into every later session on it; `s` applies it to this
   session only; `/effort auto` clears a saved level. A level set once in a hurry can quietly become
   policy. Two exceptions: **`max` applies to the current session only** unless set through
   `CLAUDE_CODE_EFFORT_LEVEL`, and a top-level `effortLevel` in *user* settings is ignored by Opus 5.5 and
-  later models - they read only their own `modelSettings` entry. (A level saved before `/effort` became
+  later models - they read only their own `modelSettings` entry. A level saved for Opus 5.5 or Sonnet 5.5
+  does not follow the alias to 5.6 (section 1): the saved default is gone until it is set again. (A level saved before `/effort` became
 per-model does not carry to newly released models - Claude Code 2.1.280.)
 - **A subagent without an `effort` field inherits the session's level.** Spawn a general-purpose
   subagent from a `max` session and it runs at `max`. Checked-in agents that pin `effort:` are insulated
@@ -319,26 +400,29 @@ per-model does not carry to newly released models - Claude Code 2.1.280.)
   Claude Code v2.1.292 an Agent call can also pass its own `effort`, which beats the pin for that
   invocation (section 7).
 - **Low effort quietly disables the "source-first" rule.** Fable 5.1 at `low` calls search tools less
-  and answers from memory more; Sonnet 5.5 at `low` can report a change done without running a check
-  that exercises it. Separately, and at any level, Sonnet 5.5 sometimes answers from training when a
-  search would catch a change (nudge in section 4). Raise effort for the turns that must search or check.
-- **Sonnet 5.5 at `xhigh` / `max` reviews itself.** It starts its own verification rounds and may launch
-  reviewer subagents - more cost, same quality. Damper prompt in section 4.
+  and answers from memory more; Sonnet 5.6 at lower levels *"checks its work less"* (effort page), and on
+  a hard question it can stop searching too early, which the vendor fixes by raising effort (section 4).
+  Raise effort for the turns that must search or check.
+- **Sonnet 5.6 at `max` can cost more for nothing, or return nothing.** Thinking counts toward the
+  output limit, so at `max` it can use the limit up and leave an empty answer, and on long research it
+  can keep searching until the context overflows (Prompting Claude Sonnet 5.6). Try `high` and `xhigh`
+  first. (Sonnet 5.5 at `xhigh` / `max` started its own review rounds and reviewer subagents; the 5.6 page
+  does not list that behaviour. Damper prompt kept in section 4.)
 - **Effort is not a length dial.** It controls thinking, not visible response length. Prompt for
   length explicitly.
 - **Hold top-level effort constant inside a cached conversation** - changing it restarts the prompt
-  cache. Fable 5.2, Fable 5.1, Opus 5.5, Opus 5, Sonnet 5.5 and Haiku 5.5 support a per-message change
-  that keeps the cache.
+  cache. Fable 5.2, Fable 5.1, Opus 5.6, Opus 5.5, Opus 5, Sonnet 5.6, Sonnet 5.5 and Haiku 5.5 support a
+  per-message change that keeps the cache, on the platforms that offer it (effort page, read raw
+  2026-12-22).
 - **Haiku 5.5 is the first Haiku with effort**, and the vendor gives a level-by-level guide (Prompting
-  Claude Haiku 5.5, "Use effort to control thinking", verbatim):
+  Claude Haiku 5.5, "Use effort to control thinking", verbatim, re-read raw 2026-12-22):
   - *"`low` is the cheapest and fastest level. Use it for chat, short tool tasks, and simple,
     high-volume requests. In long agent prompts, the model is more likely to skip a search, stop early,
     or skip a check at this level."*
-  - *"`medium` is the default on the Claude API and in Claude Code. Start here for most work, including
-    agentic coding."*
+  - *"`medium` is the default. Start here for most work, including agentic coding."*
   - *"`high` suits knowledge work, longer agent tasks, and strict instruction following."*
   - *"`xhigh` and `max` are for work where a quality gain on your evals justifies the cost. Thinking and
-    replies get much longer at these levels, so also run your evals on Claude Sonnet 5.5 and compare
+    replies get much longer at these levels, so also run your evals on Claude Sonnet 5.6 and compare
     performance, cost, and speed."*
 
   Read the last line as a staffing rule: a Haiku job that needs `xhigh` is a Sonnet job until measured
@@ -348,7 +432,81 @@ per-model does not carry to newly released models - Claude Code 2.1.280.)
 
 Only the deltas that bite on kit work. API-only changes are listed at the end so nobody hunts for them.
 
-**Opus 5.5** (the default model since 2026-09-22):
+**Opus 5.6** (what `opus` resolves to, and the default model, since 2026-12-21). Prompting Claude Opus
+5.6 and What's new in Claude Opus 5.6, read raw 2026-12-22; *Getting the most out of Opus 5.6*
+(claude.dev, 2026-12-21) where named. Vendor testing, none of it re-measured by the kit:
+
+- Anthropic, verbatim: *"Keep the prompts you run on Claude Opus 5.5, and change them only where you see
+  a behavior that this guide describes."* And: *"Claude Code builds its own requests and prompts, so you
+  don't need to add this page's prompts to Claude Code itself."* The kit therefore adds none of the
+  page's texts to its roles or templates. Each one below is a lever for a project that sees the
+  behaviour, and each has a side effect the vendor measured. **Sections 5 and 6 stand through a chain of
+  two pages** (keep your 5.5 prompts; the 5.5 page calls the Opus 5 patterns a reasonable starting
+  point), re-measured on 5.6 by nobody.
+- **It checks more, and tasks take longer.** It *"can spend a long time running tests, builds, and
+  scripts"*. This is section 5's over-verification with a higher starting point: a "double-check"
+  instruction now stacks on a model that already re-runs things. The vendor's practice guide says how
+  much testing you want in the instruction file, for example *"Run the tests for what you changed, once.
+  Run the full suite once at the end."*, and keeps full checking for a bug that is hard to reproduce or
+  a risky change. A verification role keeps its mandated checks; a routine dispatch should say how much
+  checking is enough.
+- **It can take another agent's warning for a rule and leave work unfinished.** This one lands on
+  orchestration: cautions travel through dispatch prompts, hand-backs and notes. Vendor text, first
+  sentence: *"Treat warnings from other agents, notes and your own earlier plans as things to check, not
+  rules."* Its measured side effect: the model became less likely to follow some system prompt and tool
+  instructions, and slightly more likely to disrupt another agent's work. **Not added to any kit role.**
+  Kit reading [PROJECT, unmeasured]: a rule that must hold goes in the role file or `CLAUDE.md`, not in
+  a relayed message (the practice guide says the same); a caution in a dispatch prompt says whether it
+  is a rule or something to check; an Opus agent that returns unfinished citing a note is asked which.
+- **It reads more than the task needs** on some tasks with search or document tools. The vendor's
+  keep-research-focused text cut cost by 10 to 33 percent on document and research tasks, slightly
+  lowered scores on web research, and *"isn't recommended for coding"*.
+- **It writes more concisely than Opus 5.5**, in rare cases too tersely for work used as the full
+  record (the vendor's example is legal review); the fix text made such responses 25 to 35 percent
+  longer. A review or a hand-back that must list everything should say so. Rules that tell the model to
+  drop grammar for brevity now make its writing hard to follow: remove them.
+- **A number-only answer at `low` or `medium` is occasionally miscalculated.** Ask for the working, or
+  for the rows the number counts (the kit already recounts from rows: `verification-contract.md`).
+- **It may call tools before it states its plan**; where a person is watching, ask for the plan first.
+- **Refusals**: the same categories as Fable 5.2 below. In Claude Code a flagged request re-runs on an
+  earlier model, and the session stays there (see the Fable 5.2 *Refusals* bullet for the table).
+
+**Sonnet 5.6** (what `sonnet` resolves to since 2026-12-21). Prompting Claude Sonnet 5.6 and What's new
+in Claude Sonnet 5.6, read raw 2026-12-22. Vendor testing, none of it re-measured by the kit:
+
+- Anthropic, verbatim: *"Run your existing prompts first. Then, add text from this guide only where you
+  see the behavior it describes."* As for Opus 5.6, the kit adds none of the page's texts.
+- **More thorough, and it costs more.** It *"pulled more tools into its context and cost around 10
+  percent more at default levels in Claude Code"*; at `low` it costs less than at `medium` and *"often
+  still gives better results than Claude Sonnet 5.5"*.
+- **It can search too much, or too little.** It *"sometimes makes many search and fetch calls to answer
+  one question"*, and on long research, mostly at `max`, can search until the context overflows; a
+  vendor text cut web calls and input tokens by 30 percent or more. When an answer is hard to find it
+  can instead stop early: raise effort, and note *"A time limit in your system prompt can also make it
+  stop early."* For `web-researcher` this cuts both ways: the turn cap and fetch budget bound the first,
+  `high` guards the second, and a track prompt never carries a time limit. **The research prefix still
+  carries the search nudge written for Sonnet 5.5** (below), which pushes toward more searching; the 5.6
+  page no longer lists the answers-from-training behaviour it was written against. The nudge stays,
+  because the prefix was fixture-tested with it and the kit does not edit a measured prompt on a vendor
+  page alone; it is the first thing to check when the role is re-measured.
+- **It can stop to ask more than you want, and sometimes makes changes or sends messages nobody asked
+  for.** In a
+  subagent a question comes back as the final answer (as on Sonnet 5.5, below). The vendor's
+  finish-the-task text made it stop much less, guess more, and edit beyond the request; a second
+  paragraph (*"Make the smallest change that fully does what the user asked..."*) helped on office
+  tasks, less on coding.
+- **Its reports sometimes leave out important details.** The vendor's text asks for every change made
+  and anything that failed, was assumed, or was not read or tested, stated only from tool results;
+  reports got 20 to 25 percent longer. The kit's closing lines and provenance tags already ask for this
+  shape; the rule that follows is the old one: review the output, not the summary.
+- **It follows formatting instructions very closely**, so a format rule written for an earlier model
+  can do more than intended. A role's output format is applied literally: say what is optional.
+- **More requests can be refused.** It runs some safety classifiers that Sonnet 5.5 does not, so a dispatch
+  that worked can be declined. Remove any instruction that asks the model to write its reasoning in the
+  response (`reasoning_extraction`); the kit's roles ask for evidence, locators and conclusions.
+
+**Opus 5.5** (previous Opus; the default model from 2026-09-22 to 2026-12-21, still served by id). Kept
+because the Opus 5.6 page builds on it:
 
 - Anthropic, verbatim: *"Existing Claude Opus 5 prompts should perform well without changes, and the
   patterns in Prompting Claude Opus 5 remain a reasonable starting point."* The 5.5 page does not revisit
@@ -366,7 +524,8 @@ Only the deltas that bite on kit work. API-only changes are listed at the end so
   vendor notes that under time pressure the model "might search and verify a little less". Never hand a
   verification agent a time budget or a "time matters" instruction.
 
-**Sonnet 5.5** (the `sonnet` alias since 2026-09-28):
+**Sonnet 5.5** (previous Sonnet; the `sonnet` alias from 2026-09-28 to 2026-12-21, still served by id).
+The search nudge in the research prefix and the damper below come from this page:
 
 - Anthropic, verbatim: *"Existing Claude Sonnet 5 prompts should perform well without changes... For the
   hardest long-horizon work, an Opus model is the better choice."*
@@ -440,12 +599,25 @@ Claude Fable 5.2, read raw 2026-11-10. None of this is measured by the kit]:
   makes related fixes unasked - with about 1.5x the output tokens and changes nobody requested, some
   left out of its summary. Say which you want, and review the diff, not the summary.
 - **Refusals**: safety classifiers can return `stop_reason: "refusal"` with a category (`cyber`,
-  `cryptanalysis`, `bio`, `frontier_llm`, `reasoning_extraction`, `general_harms`). In Claude Code a
-  flagged request falls back to another model automatically. `cryptanalysis` is a narrow safeguard, on
-  Fable 5.2 and Opus 5.5, for research aimed at breaking widely used cryptography (some benign math
-  research trips it too; the Cyber Verification Program does not lift it), and from Claude Code v2.1.345
-  such a message switches Fable 5.2 to Fable 5.1 and Opus 5.5 to Opus 5: the turn runs on a legacy model
-  (prompting pages for Fable 5.2 and Opus 5.5, changelog 2.1.345, read raw 2026-12-14). `reasoning_extraction` matters for prompts: do not ask an agent to
+  `cryptanalysis`, `bio`, `frontier_llm`, `reasoning_extraction`, `general_harms`). `cryptanalysis` is a
+  narrow safeguard for research aimed at breaking widely used cryptography (some benign math research
+  trips it too; the Cyber Verification Program does not lift it); `frontier_llm` covers specific aspects
+  of LLM development such as pretraining research, and per the vendor should not affect agentic coding
+  or ordinary machine learning work. **In Claude Code a flagged request re-runs on an earlier model, and
+  the session then continues on that model** until `/model` puts it back (model-config page, read raw
+  2026-12-22; on the Anthropic API):
+
+  | Your model | `cyber` | `bio` | `cryptanalysis` | `frontier_llm` |
+  |---|---|---|---|---|
+  | Fable 5.2 | Opus 4.8 | Opus 5 | Fable 5.1 | Opus 5 |
+  | Opus 5.6 | Opus 4.8 | Opus 5 | Opus 5.5 | Opus 5.5 |
+  | Sonnet 5.6 | Sonnet 5 | Sonnet 5.5 | Sonnet 5.5 | Sonnet 5 |
+
+  So a flagged turn, and in the main conversation everything after it, does not run on the staffed
+  model. **A subagent never pauses to ask**: with *Switch models when a message is flagged* on *Switch
+  automatically* (or not yet chosen) its request re-runs on the fallback model and the session's model
+  is unchanged; on *Ask each time* the subagent fails with an API error and the orchestrator decides
+  what to do with the unfinished task. `reasoning_extraction` matters for prompts: do not ask an agent to
   reproduce its internal reasoning in its answer - ask for evidence, locators and conclusions.
 - **Long tool chains can pass with little user-facing text.** Where a person is watching, ask for a
   one-line update every few tool calls.
@@ -527,10 +699,15 @@ NO-GO rows; a Haiku 5.5 fidelity check headlined "6 MATCH, 6 MISMATCH" over 12 r
 then corrected itself. The rows were right every time. Orchestrators recount from the rows and never
 carry a headline number forward (`verification-contract.md`, Receiving the output).
 
-**API-only changes - not ours to configure.** Sonnet 5.5 rejects `thinking: disabled` (use
-`between_tools`) and forced tool use, binds thinking blocks to the model and conversation, and requires
-the `computer_toolset_20260801` computer-use toolset. Opus 5.5 rejects `thinking: disabled` at every
-effort level. Claude Code handles all of these; a project that only uses Claude Code never sets them.
+**API-only changes - not ours to configure.** Sonnet 5.6 returns a 400 for `thinking: disabled` or
+`between_tools` at every effort level (Sonnet 5.5 accepted `between_tools`); Opus 5.6 and Opus 5.5 reject
+`thinking: disabled`. On the 5.6 models editing an earlier turn of a conversation returns a 400 by
+default, a structured-output request can end with `stop_reason: "schema_enforcement_failed"`, and Opus
+5.6 writes longer compaction summaries (leave at least 16,000 output tokens for one). Sonnet 5.5 rejected
+forced tool use, bound thinking blocks to the model and conversation, and required the
+`computer_toolset_20260801` computer-use toolset. Claude Code handles all of these; a project that only
+uses Claude Code never sets them. **One reaches Claude Code**: a `CLAUDE_CODE_EXTRA_BODY` that sets
+thinking to `disabled` or `between_tools` now makes every Sonnet 5.6 request fail (changelog 2.1.354).
 
 ## 5. Verification: what to keep, what to cut [PROJECT]
 
@@ -585,7 +762,7 @@ verdict**, not an instruction to hand the reviewer.
 
 | Where | How |
 |---|---|
-| This session | `/model`; `/effort` (Enter = save as that model's default, `s` = this session only, `auto` = clear the saved level; `max` is always session-only) |
+| This session | `/model`; `/effort` (Enter = save as that model's default, `s` = this session only, `auto` = clear the saved level; `max` is always session-only). From Claude Code v2.1.354, `Shift+Up` / `Shift+Down` in the prompt input move one level for the current session (`Ctrl+X =` / `Ctrl+X -` where the terminal does not pass them, Git Bash included) |
 | Per model, persistent | `modelSettings` -> `<model-id>` -> **`effortLevel`** in `settings.json` - where `/effort` writes. A hand-written `effort` key there is silently ignored |
 | One session, at launch | the `--effort` flag - beats saved levels, but a subagent's pinned `effort:` still wins over it |
 | Highest priority | the `CLAUDE_CODE_EFFORT_LEVEL` env var - overrides `--effort`, `/effort`, saved levels and a subagent's pinned `effort:` (raw page, 2026-10-01: frontmatter effort overrides "the session level but not the environment variable"). A `maxEffortLevel` cap still applies over every source, the env var included. From v2.1.340 an admin can also lock the organization's effort level with `lockedEffortLevel` in managed settings (changelog 2.1.340, read raw 2026-12-14): if a role's pinned `effort:` seems ignored, check for it |
@@ -598,7 +775,9 @@ Model resolution for a subagent: per-invocation `model` -> definition frontmatte
 `CLAUDE_CODE_SUBAGENT_MODEL` -> the main conversation's model. A family alias in a definition resolves
 to **the main conversation's exact model** when the main conversation is in that family, and to the
 version the alias points to otherwise (section 1). A definition with no `model` follows the session, so
-a `/model` switch reaches it.
+a `/model` switch reaches it. From Claude Code v2.1.354, on Amazon Bedrock, Google Cloud's Agent
+Platform and Microsoft Foundry, a skill or command whose frontmatter says `model: opus`, `sonnet` or
+`haiku` uses the session's version of that family (changelog 2.1.354, read raw 2026-12-22).
 
 **What per-invocation `effort` enables: low first, re-run failures high** [DOCS, *Optimizing for cost and
 intelligence*, "Re-run failures at higher effort"]. Vendor, verbatim: *"When a task's outcome is
@@ -624,7 +803,7 @@ boundary against injected pages (`agent-dispatch`, *Where those docs live*).
 - **The advisor as a way to run the kit's Haiku and Sonnet roles cheaper.** Still not adopted: in the
   vendor's runs a Haiku 5.5 and a Sonnet 5.5 executor never called an Opus 5.5 advisor, and the tool
   definition alone added 12% to Haiku 5.5's cost per question (*Optimizing for cost and intelligence*,
-  read 2026-10-08). The advisor for the **main session** is a different case: section 8.
+  read 2026-10-08; still the page's figures on 2026-12-22, none for the 5.6 models). The advisor for the **main session** is a different case: section 8.
 - **OpenTelemetry token counters** (`query_source`, `agent.name` on the cost and token metrics) to price
   roles. They need a collector, cannot ship in a project's settings, and by default report every
   user-defined agent name as `custom` (real names only with `OTEL_LOG_TOOL_DETAILS=1`). The kit logs
@@ -687,10 +866,12 @@ option for an environment that allows it.
 | Fable | Fable only | a Fable main model accepts no Opus or Sonnet advisor. Low value: see *What it is not* |
 
 Fable 5.2 as advisor needs Claude Code v2.1.321 or later. Subagents inherit the configured advisor and
-apply the same pairing check against their own model.
+apply the same pairing check against their own model. With Sonnet 5.6 as the main model the advisor is
+Fable, Opus 5 or later, or Sonnet 5.6: a Sonnet 5.5 advisor is no longer accepted (advisor page, read raw
+2026-12-22).
 
 **What the vendor measured** [DOCS, *Optimizing for cost and intelligence*, "Advisor strategy", read raw
-2026-11-11]. Read the pairing table above as what is allowed, not as what pays. Verbatim: *"An advisor
+2026-11-11; all on the 5.5 models and Fable 5.1, with no 5.6 pairing on the page on 2026-12-22]. Read the pairing table above as what is allowed, not as what pays. Verbatim: *"An advisor
 can help only when the executor consults it."* Of the vendor's measured pairings, none clearly beat its
 executor alone:
 
@@ -767,6 +948,30 @@ catching a weak plan. It complements a validation gate and does not replace one.
 
 Read verbatim or raw where the claim depends on wording. Settings keys and env vars come from the raw
 `.md` pages (`curl -sL https://code.claude.com/docs/en/<page>.md`), never from a summary.
+
+Fetched 2026-12-22 (Opus 5.6 and Sonnet 5.6 release; saved raw and read verbatim; every cell of the
+section 1 table and every statement under it except Fable 5.2's speed against 5.1 was re-read; the
+deprecations page and the Fable 5.2 and Haiku 5.5 overview and what's-new pages were read on 2026-12-23):
+
+- Models overview (lineup table, the "start with Opus" rule, legacy models) - https://platform.claude.com/docs/en/about-claude/models/overview
+- Pricing (cache reads, fast mode, Haiku 5.5 tiers) - https://platform.claude.com/docs/en/about-claude/pricing
+- Effort (default levels, recommended levels per model, per-message effort) - https://platform.claude.com/docs/en/build-with-claude/effort
+- Claude Opus 5.6 overview - https://platform.claude.com/docs/en/models/opus-5-6/overview
+- What's new in Claude Opus 5.6 (data retention, behaviour differences) - https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6
+- Prompting Claude Opus 5.6 (section 4) - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6
+- Claude Sonnet 5.6 overview - https://platform.claude.com/docs/en/models/sonnet-5-6/overview
+- What's new in Claude Sonnet 5.6 (thinking always on, default effort) - https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6
+- Prompting Claude Sonnet 5.6 (section 4) - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6
+- Prompting Claude Haiku 5.5 (effort guide and the two guard sentences, re-read) - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5
+- Preserved thinking (the table of which model reads which blocks) - https://platform.claude.com/docs/en/build-with-claude/preserved-thinking
+- Optimizing for cost and intelligence (re-read: its effort, orchestrator and advisor figures are still for the 5.5 models) - https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence
+- Claude Code model configuration (alias table, version history, default model by plan, automatic fallback, effort shortcuts) - https://code.claude.com/docs/en/model-config
+- Claude Code advisor (pairing table) - https://code.claude.com/docs/en/advisor
+- Claude Code changelog 2.1.354 to 2.1.356 - https://code.claude.com/docs/en/changelog
+- API release notes of December 21 and 22, 2026 - https://platform.claude.com/docs/en/release-notes/api
+- Model deprecations - https://platform.claude.com/docs/en/about-claude/model-deprecations
+- Introducing Claude Opus 5.6 and Claude Sonnet 5.6 (benchmark table, effort figures, safeguards; HTML reduced to text, not a raw `.md`) - https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+- Getting the most out of Opus 5.6 (practice advice and the where-to-start table; a blog post, one team's guide) - https://claude.dev/blog/getting-the-most-out-of-opus-5-6/
 
 Fetched 2026-11-11 (read raw; sections 2, 3 and 8 only - section 1 was not re-read on this date):
 
