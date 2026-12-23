@@ -105,7 +105,9 @@ def h(text, n=12):
 
 
 def slug(text):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:80] or "x"
+    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "x"
+    # Two long names must not share a file: a cut name carries a hash of the whole one.
+    return s if len(s) <= 80 else f"{s[:71]}-{h(s, 8)}"
 
 
 def split_parts(text):
@@ -208,9 +210,11 @@ def diff_index(name, url, old, write):
                            f"Source: {page}\n\n{fetch_ok(page)}")
         except SourceError as exc:
             unread.append(f"{page} ({exc})")
-    # A new page past the cap stays out of the state, so the next run sees it as new again.
+    # A new page past the cap, or one that failed to fetch, stays out of the state, so the next
+    # run sees it as new again.
     carried = added[MAX_NEW_PAGES:]
-    cur = {p: v for p, v in cur.items() if p not in set(carried)}
+    unseen = set(carried) | {u.split(" (", 1)[0] for u in unread}
+    cur = {p: v for p, v in cur.items() if p not in unseen}
     return cur, {
         "source": f"index:{name}", "url": url, "kind": "index",
         "added": [{"url": p, "title": info[p][0], "description": info[p][1]} for p in added],
@@ -303,9 +307,11 @@ def diff_seen(name, url, current, old, write, fetch_new):
         except SourceError as exc:
             unread.append(f"{item} ({exc})")
     # URLs that left the list stay in `seen`: a post that drops off an index is not news.
-    # An item past the cap is not marked as seen, so the next run fetches it.
+    # An item past the cap, or one that failed to fetch, is not marked as seen, so the next run
+    # fetches it.
     carried = new[MAX_NEW_POSTS:]
-    return sorted((set(old) | set(current)) - set(carried)), {
+    unseen = set(carried) | {u.split(" (", 1)[0] for u in unread}
+    return sorted((set(old) | set(current)) - unseen), {
         "source": name, "url": url, "kind": "new-items",
         "new": [{"url": u, "title": current[u]} for u in new],
         "files": files, "not_fetched": unread, "carried_over": carried,
@@ -336,12 +342,26 @@ def read_sitemap():
     return cur, lambda u: f"Source: {u}\n(HTML reduced to text by detect.py)\n\n{html_text(fetch_ok(u))}"
 
 
+def plain(cell):
+    """A table cell without links, emphasis or marks, in lower case."""
+    cell = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell)
+    return re.sub(r"[^a-z0-9 ]", "", cell.lower()).strip()
+
+
 def table_ids(text, label):
-    """Model ids in the table row whose first cell is `label`."""
+    """Model ids in the table row whose first cell is `label`. Every other cell must hold one."""
     for line in text.split("\n"):
+        if not line.lstrip().startswith("|"):
+            continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if line.lstrip().startswith("|") and cells and re.sub(r"[\[\]*]", "", cells[0]) == label:
-            return set(MODEL_ID_RE.findall(line))
+        if cells and plain(cells[0]) == plain(label):
+            ids = set()
+            for cell in cells[1:]:
+                found = MODEL_ID_RE.findall(cell)
+                if cell and not found:
+                    raise SourceError(f"a cell of the '{label}' row holds no model id: {cell[:60]!r}")
+                ids.update(found)
+            return ids
     return set()
 
 
@@ -488,6 +508,11 @@ def main():
         sys.exit(f"state schema {state.get('schema')} is not {SCHEMA}")
     out_dir.mkdir(parents=True, exist_ok=True)
     nxt, changes, failed, read = run(state, out_dir)
+    # A new page or post that could not be fetched is reported like an unread source.
+    for c in changes:
+        if c.get("not_fetched"):
+            failed.append({"source": c["source"], "error": f"{len(c['not_fetched'])} item(s) not fetched: "
+                           + "; ".join(c["not_fetched"])[:400]})
     # A page the kit stopped citing drops out of the state; a newly cited one is baselined.
     newly = sorted(set(nxt["pages"]) - set(state.get("pages", {})))
     (out_dir / "state.next.json").write_text(dump(nxt), encoding="utf-8", newline="\n")

@@ -55,7 +55,8 @@ playbook, so it keeps reporting until the playbook names the new ids.
 - **HOLD** (pull request left open for the maintainer): any file outside `system/*.md`,
   `CHANGELOG.md`, `UPGRADING.md`, `README.md`, `README.es.md` and `state.json`; a model version named
   outside the two version files; `last_verified` moved in the playbook; more than 200 kit lines
-  changed; a lineup change.
+  changed; a lineup change, a lineup check that did not run, or a change to the *API id* row of
+  the playbook's section 1 (read from git, not from the detector's report).
 - **MERGE**: everything else. The run squash-merges its own pull request.
 
 While a freshness pull request is open, later runs do not open another: they comment on it and stop.
@@ -78,7 +79,9 @@ The markers advance only by merging, so nothing is lost by leaving one open; it 
   that was the case in every cloud run from 2026-11-30 to 2026-12-21, so no claude.dev post reached
   the kit through this run in that time. The setting is at claude.ai/code: the environment selector,
   *Edit cloud environment*, *Network access*, *Additional allowed domains*. A source that is not
-  read now also opens or updates the `kit freshness: source not read` issue on every run.
+  read now also opens or updates the `kit freshness: source not read` issue on every run that reaches the detector (a run that finds an open
+  freshness pull request stops before it). A new page or post that fails to fetch counts as unread
+  and stays unseen, so the next run tries it again.
 - **No connectors** are attached to the task, and it gets no web tools: the detector is the only
   reader of the network.
 - **Notifications**: the session acts with the maintainer's GitHub identity, so GitHub sends no email

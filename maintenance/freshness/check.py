@@ -24,6 +24,7 @@ import unicodedata
 from pathlib import Path
 
 STATE = "maintenance/freshness/state.json"
+PLAYBOOK = "system/model-playbook.md"
 # The only paths a run may change and still merge by itself. Everything else is a HOLD.
 ALLOWED = [
     r"^system/[^/]+\.md$",
@@ -104,7 +105,25 @@ def main():
         delta = json.loads((delta_dir / "delta.json").read_text(encoding="utf-8"))
     except (ValueError, OSError):
         delta = {}
+    if not (isinstance(delta, dict) and isinstance(delta.get("changes"), list)
+            and isinstance(delta.get("failed"), list)):
+        delta = {}
         fail.append(f"no readable delta.json under {args.delta}: the detector's report cannot be checked")
+    lineup = any(change.get("kind") == "lineup" for change in delta.get("changes", []))
+    if any(f.get("source") == "lineup" for f in delta.get("failed", [])):
+        hold.append("the detector's lineup check did not run: a person confirms the model ids")
+    # The lineup row itself, read from git and not from the detector's folder: a run cannot
+    # change the model ids of section 1 and merge on its own, whatever delta.json says.
+    try:
+        rows = [set(re.findall(r"`(claude-[a-z0-9-]+)`", next(
+                    (line for line in text.split("\n") if re.match(r"\|\s*API id\s*\|", line)), "")))
+                for text in (git("show", f"{args.base}:{PLAYBOOK}"),
+                             Path(PLAYBOOK).read_text(encoding="utf-8", errors="replace"))]
+        if rows[0] != rows[1]:
+            hold.append("the 'API id' row of the playbook's section 1 changed ("
+                        + ", ".join(sorted(rows[0] ^ rows[1])) + "): a person reviews a lineup change")
+    except (OSError, subprocess.CalledProcessError) as exc:
+        fail.append(f"{PLAYBOOK}: the 'API id' row could not be compared with {args.base} ({exc})")
     for change in delta.get("changes", []):
         if change.get("kind") == "lineup":
             hold.append("the model lineup changed (" + ", ".join(change.get("new_ids", [])
@@ -156,7 +175,14 @@ def main():
         except (ValueError, OSError) as exc:
             fail.append(f"{STATE}: unreadable ({exc})")
     elif paths:
-        fail.append(f"{STATE} is not in the diff: a run that integrates a change advances its markers")
+        # A run whose only finding is the lineup has no marker to advance: held, not failed.
+        try:
+            unmoved = lineup and json.loads((delta_dir / "state.next.json").read_text(
+                encoding="utf-8")) == json.loads(git("show", f"{args.base}:{STATE}"))
+        except (ValueError, OSError, subprocess.CalledProcessError):
+            unmoved = False
+        if not unmoved:
+            fail.append(f"{STATE} is not in the diff: a run that integrates a change advances its markers")
 
     verdict = "FAIL" if fail else "HOLD" if hold else "MERGE"
     print(f"VERDICT: {verdict}")
