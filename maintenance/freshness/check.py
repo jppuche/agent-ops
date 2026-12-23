@@ -104,6 +104,7 @@ def main():
         delta = json.loads((delta_dir / "delta.json").read_text(encoding="utf-8"))
     except (ValueError, OSError):
         delta = {}
+        fail.append(f"no readable delta.json under {args.delta}: the detector's report cannot be checked")
     for change in delta.get("changes", []):
         if change.get("kind") == "lineup":
             hold.append("the model lineup changed (" + ", ".join(change.get("new_ids", [])
