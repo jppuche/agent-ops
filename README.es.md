@@ -338,7 +338,7 @@ Los tres primeros forman el mínimo de un gate de validación completo. Cada rol
 - **Effort**: el ajuste de profundidad de razonamiento de Claude Code (`low` a `max`); el kit lo fija por rol.
 - **Ficha de configuración**: la respuesta escrita a "cómo se organiza este trabajo", en `docs/status.md`.
 - **Hand-back**: el reporte final de un subagente. **Líneas de cierre**: las líneas `CHECKED:` / `NOT CHECKED:` con las que tiene que terminar.
-- **Fable**: el nivel de modelo más alto de Anthropic, por encima de Opus. **Advisor**: `/advisor`, consultar a un modelo más fuerte en momentos de decisión.
+- **Fable**: el nivel de modelo más alto de Anthropic, por encima de Opus. **Advisor**: `/advisor`, consultar a un modelo más fuerte en momentos de decisión (obsoleto en Claude Code, se apaga el 2027-01-05; el kit ya no lo propone).
 - **Nivel (tier)**: qué roles recibe un proyecto (`core` 5, `build` 7).
 - **Kit de dominio** (`--domain`): una capa opcional de carpetas y docs extra para un tipo de trabajo; aquí no viene ninguno.
 

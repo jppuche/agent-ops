@@ -87,7 +87,8 @@ large fan-out without a go-ahead). Then the short tests. *Who holds the plan?* T
 workers -> subagents; a script, because the job is too large or needs a cross-check pass -> a workflow.
 *Do the workers need to disagree?* Yes -> a workflow with an adversarial pass, or an agent team where
 the experimental flag is on. *Is stronger judgment needed at a few moments only,* with a main session
-below Fable? -> one advisor consult where the project allows it (playbook section 8), not a fan-out.
+below Fable? -> take that decision to a Fable session or raise effort (playbook sections 2-3), not a
+fan-out. The advisor consult is deprecated in Claude Code, off from 2027-01-05 (playbook section 8).
 Sequential or tight dependencies -> stay in this session. Multi-agent buys wall-clock time and a clean
 context, at more tokens: if nobody is waiting and the context is not at risk, one session is cheaper. A workstream that
 outlives this turn and ends in its own branch, or a reviewer that must not share your context -> a

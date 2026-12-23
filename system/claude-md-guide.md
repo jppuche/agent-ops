@@ -124,6 +124,8 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 
 More specific takes precedence. Child CLAUDE.md files load on demand.
 
+Auto memory is notes, not rules: from Claude Code v2.1.348 `MEMORY.md` is no longer presented to Claude as instructions it must follow exactly. A rule that has to hold goes in `CLAUDE.md` or `.claude/rules/` (changelog 2.1.348, read raw 2026-12-21).
+
 ## Document Reference Strategy [FIELD]
 
 How docs reference each other - evaluated for token efficiency, maintenance, and cross-platform compatibility.

@@ -65,6 +65,16 @@ there from Fable 5.2 to Fable 5.1 and from Opus 5.5 to Opus 5 (section 4); an `/
 to a claude.ai account for most cloud sessions (section 1); `lockedEffortLevel` (section 7). Ids,
 prices, context, max output and the provider alias table in section 1 match; effort defaults, thinking,
 knowledge cutoff, latency and retirement dates were not re-read, so `last_verified` stays 2026-11-24.
+**Partly re-read 2026-12-21** (weekly freshness run): the models overview, pricing, deprecations, effort,
+model-config, preserved-thinking and advisor pages, the prompting pages for Fable 5.2, Opus 5.5, Sonnet
+5.5 and Haiku 5.5, the Fable 5.2 and Sonnet 5.5 what's-new pages and the Claude Code changelog
+2.1.347-2.1.353 (cut off partway through 2.1.348), read raw as section diffs. Changed: the advisor in
+Claude Code is deprecated and turns off from 2027-01-05 (section 8); Opus 5.5 has a fast mode price,
+$8 / $40 (section 1); the Haiku 5.5 refusal categories include `reasoning_extraction` (section 4); the
+default concurrent-subagent limit is 64 from v2.1.349 (section 7). API effort defaults match section 1
+(the effort page's new *Default effort level* list: Opus 5.5 and Haiku 5.5 `medium`, every other model
+`high`); ids, prices and the thinking-block reading order match. Knowledge cutoff, latency, retirement
+dates and the Claude Code effort defaults were not re-read, so `last_verified` stays 2026-11-24.
 
 ## Staffing measurements
 

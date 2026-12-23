@@ -42,7 +42,7 @@ guidance or the kit's inference.
 |---|---|---|---|---|
 | Built for | demanding reasoning, long-horizon agentic work | long-running agentic coding and knowledge work | best speed / intelligence combination | high-volume, latency-sensitive work: classification, routing, extraction, subagent tasks |
 | API id | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |
-| Price in / out per MTok | $8 / $40 (fast mode $16 / $80) | $4 / $20 | $2 / $10 | $0.10 / $0.50, or $0.50 / $2.50 on a prompt over 100K tokens (see below) |
+| Price in / out per MTok | $8 / $40 (fast mode $16 / $80) | $4 / $20 (fast mode $8 / $40) | $2 / $10 | $0.10 / $0.50, or $0.50 / $2.50 on a prompt over 100K tokens (see below) |
 | Context / max output | 1M / 128K | 1M / 128K | 1M / 128K | 1M / 128K |
 | Thinking | adaptive, always on | adaptive, always on | adaptive | adaptive (always on in Claude Code) |
 | Default effort - **API** | `high` | **`medium`** | `high` | **`medium`** |
@@ -174,7 +174,8 @@ page, 2026-11-10]:
   before acting and verifies its own work more often. The vendor's advice for it: describe the outcome
   and not the steps, hand it ambiguous problems (root-cause investigations, architecture decisions),
   skip verification reminders, and give it tasks you would normally break into pieces.
-- Fable can also be the **advisor** to an Opus, Sonnet or Haiku main session (section 8), or the
+- Fable can also be the **advisor** to an Opus, Sonnet or Haiku main session (section 8 - deprecated in
+  Claude Code, off from 2027-01-05), or the
   **orchestrator** that delegates simpler tasks to smaller models.
 - On the vendor's own coding benchmark, Fable 5.2 at `high` scored about level with Opus 5.5 at `max`
   for roughly half the cost per task. One vendor benchmark, not a kit measurement - but it means "Opus
@@ -232,8 +233,9 @@ What changes for the kit when the main session is Fable [PROJECT]:
 - **Fable needs 30-day data retention**: it is not available under zero data retention unless Anthropic
   authorizes it (API release notes, 2026-11-09). A project under ZDR cannot staff `fable`.
 
-What changes when the main session is Opus: nothing in the roles. Section 8 adds the option of a Fable
-advisor at decision points.
+What changes when the main session is Opus: nothing in the roles. Section 8 described a Fable advisor at
+decision points; Claude Code deprecated the advisor (off from 2027-01-05), so where Opus is not enough
+for a decision, move that work to a Fable session instead.
 
 How the kit staffs it [PROJECT] - rewrite the "Job" column for your project's jobs, keep the logic:
 
@@ -487,7 +489,10 @@ When the work the user asked for is done and checked, stop and report. Don't add
   as untrusted, so a mid-turn instruction delivered that way can be dropped. Put a Haiku agent's
   instructions in its dispatch prompt, never in a file it is told to read.
 - **Safety classifiers can decline a request** (`stop_reason: "refusal"`, with a category: `cyber`,
-  `frontier_llm`, `bio`, `general_harms`). These refusals are new with Haiku 5.5, and there is no
+  `frontier_llm`, `bio`, `reasoning_extraction`, `general_harms`; the vendor's list gained
+  `reasoning_extraction`, prompting page read raw 2026-12-21: a prompt, skill or tool description that
+  asks Haiku 5.5 to write its reasoning in the response can be declined, and the fix is to change the
+  prompt, not to retry). These refusals are new with Haiku 5.5, and there is no
   server-side fallback. Vendor, verbatim: *"Sending the same request to Claude Haiku 5.5 again usually
   returns another refusal."* So a refused Haiku dispatch is re-dispatched on `sonnet`, never resumed or
   resent unchanged (`agent-dispatch` section 6).
@@ -645,9 +650,20 @@ started, tell the agent to read it from disk before citing it.
 
 Deterministic caps (the only controls that survive task pressure), raw page 2026-10-01:
 `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (default 3; `1` turns nesting off) and
-`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (default 20). Both can be adjusted, not disabled.
+`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (default 64, or 32 with 4 GB of memory or less, from Claude Code
+v2.1.349; 20 before that - changelog 2.1.349, read raw 2026-12-21). Both can be adjusted, not disabled.
 
-## 8. The advisor: a stronger model at decision points [DOCS + PROJECT]
+## 8. The advisor: a stronger model at decision points [DOCS + PROJECT] - deprecated
+
+**Deprecated in Claude Code; the kit no longer proposes it** [DOCS, advisor page, read raw 2026-12-21].
+The advisor turns off on January 5, 2027 UTC for Claude subscriptions and Anthropic Console accounts
+(January 20, 2027 UTC for Enterprise organizations billed through AWS Marketplace), and on January 20,
+2027 UTC on Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed) with Claude Code
+v2.1.353 or later. Vendor, verbatim: *"Claude Code has been optimized to run without Advisor, so we
+recommend choosing a single strong model with `/model` instead."* `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1`
+(v2.1.353 or later) keeps it after those dates; the kit does not set it. Where this section would have
+suggested a consult, raise effort or move the work to a stronger main model (sections 2 and 3). The rest
+of the section is kept, unchanged, for projects that still run it until the date.
 
 [DOCS: Claude Code advisor page and the Claude API advisor-tool page, both read raw 2026-11-10. The
 feature is **experimental**; behaviour, pricing and availability may change. The kit has not measured it.]
