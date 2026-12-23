@@ -39,7 +39,7 @@ MODEL_RE = re.compile(r"\b(?:Opus|Sonnet|Haiku|Fable|Mythos) ?\d+(?:\.\d+)?")
 # Byte-exact data: every new one must exist in a fetched source or already in the kit.
 EXACT = [
     ("model id", re.compile(r"\bclaude-(?:opus|sonnet|haiku|fable|mythos)-[0-9a-z-]*[0-9a-z]")),
-    ("price", re.compile(r"\$\d[\d,]*(?:\.\d+)?")),
+    ("price", re.compile(r"\$\d+(?:,\d{3})*(?:\.\d+)?")),
     ("Claude Code version", re.compile(r"\b2\.\d+\.\d+\b")),
     ("model version", MODEL_RE),
     ("setting or variable", re.compile(r"\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)+\b")),
@@ -99,6 +99,16 @@ def main():
     corpus = "\n".join(p.read_text(encoding="utf-8", errors="replace")
                        for p in sorted(delta_dir.rglob("*")) if p.is_file()
                        and p.name != "state.next.json") if delta_dir.is_dir() else ""
+    # What the detector says about its own run: a lineup change is always a person's to review.
+    try:
+        delta = json.loads((delta_dir / "delta.json").read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        delta = {}
+    for change in delta.get("changes", []):
+        if change.get("kind") == "lineup":
+            hold.append("the model lineup changed (" + ", ".join(change.get("new_ids", [])
+                        + change.get("dropped_ids", [])) + "): a person reviews section 1, "
+                        "the superseded rows and the new prompting block")
     if kit_added and not corpus:
         fail.append(f"no fetched sources under {args.delta}: provenance cannot be checked")
 
