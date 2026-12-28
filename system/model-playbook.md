@@ -743,6 +743,16 @@ What this **does** license us to cut: "double-check your answer before respondin
 rereading its own reasoning shares every blind spot of the first pass. Cut it wherever it appears; keep
 every step that can fail on its own.
 
+**What the boilerplate costs** [DOCS, *Unhobbling agent harnesses*, claude.dev, 2026-12-08, read raw
+2026-12-28; one small vendor benchmark the vendor itself calls a toy, not a kit measurement]. On a
+support-desk task with Opus 5.5, an instruction to look an order up again after each action raised cost
+per ticket by about 23% with no gain in performance, and a reviewer model on every tool call raised it by about 89%
+without better accuracy. "Be extra careful" added about 11%. The vendor's replacement is the kit's shape:
+check finished work against clear completion criteria, send specific failures back, limit retries. The
+same post on budgets: a token budget too small for the job made the agent stop early and write hand-off
+notes nobody read (41% of the late tickets resolved, against 100% with a larger one), so size a cap as
+a backstop above the expected need, not as a target.
+
 ## 6. Calibrating a review agent's prompt [DOCS + PROJECT]
 
 Two documented failure modes pull in opposite directions:

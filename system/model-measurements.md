@@ -98,6 +98,11 @@ Sonnet arm of the `web-researcher` provenance test, and the Sonnet and Opus arms
 fixture and kit-level tests). The Haiku rows ran on the model those roles still use. The *Optimizing for
 cost and intelligence* page was re-read and its figures still describe the 5.5 models, so nothing in the
 playbook cites a vendor measurement of delegation, the effort curve or the advisor on the 5.6 models.
+**Re-read 2026-12-28** (weekly run, from the detector's saved sections, not whole pages): the lineup and
+price tables, the deprecations status table, the effort page's default list, the Claude Code alias,
+default-effort and fallback tables, and the table of which model reads which thinking blocks. All match
+the 2026-12-22 entry above. Claude Code changelog 2.1.357 and 2.1.358: nothing about models. Nothing in
+section 1 changed and this partial re-read does not move `last_verified`.
 
 ## Staffing measurements
 

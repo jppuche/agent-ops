@@ -9,7 +9,7 @@ when_to_use:
 when_not_to_use:
   - Day-to-day research (not relevant)
 last_verified: 2026-11-10
-verified_scope: the Emphasis and path-scoped-rules lines only; the rest is from 2026-06-26
+verified_scope: the Emphasis and path-scoped-rules lines only; the compaction, on-demand loading and hard-rule lines were read 2026-12-28; the rest is from 2026-06-26
 maintenance: living
 related_docs:
   - CLAUDE.md - the project's governing instructions (target doc)
@@ -38,7 +38,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 - "CLAUDE.md content is delivered as a **user message after the system prompt**, not as part of the system prompt itself"
 - "Claude treats them as context, not enforced configuration. The more specific and concise your instructions, the more consistently Claude follows them"
 - "Settings rules are enforced by the client regardless of what Claude decides to do. CLAUDE.md instructions **shape behavior but are not a hard enforcement layer**"
-- "CLAUDE.md fully survives compaction. After /compact, Claude re-reads from disk and re-injects it fresh"
+- **Only the project-root file survives compaction by itself**: *"Project-root CLAUDE.md survives compaction: after `/compact`, Claude re-reads it from disk and re-injects it into the session."* Rules with `paths:` and a subdirectory's `CLAUDE.md` and `.claude/rules/` files load again on demand, and an instruction given only in the conversation can be lost (memory page, read raw 2026-12-28). A rule that must hold through a long session goes in the root file
 - For system-prompt-level priority: use `--append-system-prompt` (scripts/automation only)
 
 ## Length & Density
@@ -84,6 +84,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 - "Unlike CLAUDE.md instructions which are advisory, **hooks are deterministic and guarantee the action happens**"
 - "Use hooks for actions that **must happen every time with zero exceptions**"
 - If behavior MUST be guaranteed: hook. If it is guidance: CLAUDE.md rule
+- **The test for a hard rule**: if Claude gets this wrong once, can you take it back? If not, make it a deny rule, a hook or a CI check, and keep one plain sentence in `CLAUDE.md` as well, because auto mode and Project threads read it. A Bash deny rule matches only the text of the command, so other spellings of the same action get past it (*Rethinking Claude Code best practices*, claude.dev, 2026-12-16, read raw 2026-12-28)
 
 ## Skills vs Rules [DOCS]
 
@@ -122,7 +123,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 | **Local project** | `./CLAUDE.local.md` | Private project prefs | Just you |
 | **Auto memory** | `~/.claude/projects/<project>/memory/` | Claude's notes | Just you |
 
-More specific takes precedence. Child CLAUDE.md files load on demand.
+More specific takes precedence. Child CLAUDE.md files load on demand, once Claude reads, writes or edits another file in that directory (memory page, read raw 2026-12-28).
 
 Auto memory is notes, not rules: from Claude Code v2.1.348 `MEMORY.md` is no longer presented to Claude as instructions it must follow exactly. A rule that has to hold goes in `CLAUDE.md` or `.claude/rules/` (changelog 2.1.348, read raw 2026-12-21).
 
