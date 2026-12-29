@@ -104,6 +104,18 @@ default-effort and fallback tables, and the table of which model reads which thi
 the 2026-12-22 entry above. Claude Code changelog 2.1.357 and 2.1.358: nothing about models. Nothing in
 section 1 changed and this partial re-read does not move `last_verified`.
 
+**Whole-page follow-up 2026-12-28** (maintainer session, raw `curl`), for the pages that run saw only
+up to its 60,000-character cut: the Claude Code model configuration page differs from the 2026-12-23
+copy by one link; *Choosing a model: cost and intelligence* is identical to the 2026-12-22 copy; the
+Sonnet 5.6 migration guide (listed by the run, not fetched; read here: its list of breaking changes,
+*Other changes*, *Refusals and fallback* and *Recommended changes*, not the code samples) is
+API-level, and its default effort and advisor list match playbook sections 3 and 8; the Opus 5.6
+prompting page says nothing about subagents or delegation. Nothing
+in section 1 changed. Not read whole: the settings reference (only `permissions`, `permissions.deny`,
+`fallbackModel` and `worktree`), the environment variables page and the platform advisor tool page.
+Their markers in `maintenance/freshness/state.json` were put back to the previous run's values, so
+the next run reports their changes again.
+
 ## Staffing measurements
 
 **The fixtures, prompts and scorers behind these tables are not published in this repository.** What

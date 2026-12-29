@@ -84,7 +84,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 - "Unlike CLAUDE.md instructions which are advisory, **hooks are deterministic and guarantee the action happens**"
 - "Use hooks for actions that **must happen every time with zero exceptions**"
 - If behavior MUST be guaranteed: hook. If it is guidance: CLAUDE.md rule
-- **The test for a hard rule**: if Claude gets this wrong once, can you take it back? If not, make it a deny rule, a hook or a CI check, and keep one plain sentence in `CLAUDE.md` as well, because auto mode and Project threads read it. A Bash deny rule matches only the text of the command, so other spellings of the same action get past it (*Rethinking Claude Code best practices*, claude.dev, 2026-12-16, read raw 2026-12-28)
+- **The test for a hard rule**: if Claude gets this wrong once, can you take it back? If not, make it a deny rule, a hook or a CI check, and keep one plain sentence in `CLAUDE.md` as well, because auto mode and Project threads read it. A Bash deny rule matches only the text of the command, so other spellings of the same action get past it (*Rethinking Claude Code best practices*, claude.dev, 2026-12-16, read raw 2026-12-28; settings reference, `permissions.deny`, read raw 2026-12-28: `Bash(curl *)` does not stop `/usr/bin/curl` or `sh -c 'curl ...'`)
 
 ## Skills vs Rules [DOCS]
 
