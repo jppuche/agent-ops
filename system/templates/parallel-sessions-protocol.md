@@ -9,7 +9,7 @@ when_to_use:
 when_not_to_use:
   - A bounded task that subagents inside one session can do (the default)
   - Two sessions on one machine that exchange a single finding - plain SendMessage needs no protocol
-last_verified: 2026-11-04
+last_verified: 2026-12-28
 maintenance: living
 variables: [human, sessions, mandate_table, mailbox_path, records]
 related_docs:
@@ -17,14 +17,14 @@ related_docs:
   - system/verification-contract.md - what a reviewing session returns
 ---
 
-# Parallel Sessions Protocol v1.1
+# Parallel Sessions Protocol v1.2
 
 > Copy to `docs/parallel-sessions-protocol.md` when the setup starts, fill the brackets, get the
 > human's approval on section 3, and point every session at it in its first prompt. Delete what
 > does not apply. Rules here are the project's; the reasons behind them are in
 > `system/agent-orchestration.md` sec 6.
 >
-> **Version:** 1.1 | **Created:** 2026-11-04 | **Updated:** 2026-11-04 (who messages whom)
+> **Version:** 1.2 | **Created:** 2026-11-04 | **Updated:** 2026-12-28 (one owner per kind of request, claims that expire)
 
 ## 1. Roster
 
@@ -60,7 +60,8 @@ Rules:
 2. A production action needs [HUMAN]'s OK in the session that performs it. A forwarded OK does not count.
 3. Only `lead` asks [HUMAN]. Other sessions ask `lead`, except for a physical action that blocks them now ("press Save in <tool>").
 4. Disagreement between sessions: two rounds, then `lead` escalates. Two failures with the same cause: stop and escalate.
-5. If every session is waiting on [HUMAN], all stay idle. "Pause" from [HUMAN] stops every session.
+5. Every kind of request has one named owner; for anything unassigned, the earliest written claim wins. A claim expires after [N minutes / turns], and then anyone may take it. (Vendor experiment, teams of eight Sonnet 5.5 agents: with an owner or a first-claim rule each request was done exactly once; with the owner silent, under 1% were done; with a claim that expired, another agent always finished it. *The political economy of multi-agent governance*, anthropic.com, 2026-12-09, read raw 2026-12-28.)
+6. If every session is waiting on [HUMAN], all stay idle. "Pause" from [HUMAN] stops every session.
 
 ## 4. Channels
 

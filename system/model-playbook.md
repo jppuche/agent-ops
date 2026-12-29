@@ -220,6 +220,12 @@ vendor guidance until it is re-measured, say so where it is used, and keep the a
 retires on its own date). Pin the measured id instead only while it is still served and the decision
 hinges on the measured figure; re-measure before that id's retirement date (section 1).
 
+**After a model change, look past the model rows** [vendor practice on earlier models: *Harness design for long-running apps*, 2026-03-24, and *Scaling Managed Agents with stable interfaces*, 2026-04-08, anthropic.com; *Agent harness design*, claude.com, 2026-04-02; read raw 2026-12-28].
+Gates, review rounds and roles also encode what the older model could not do alone. Take out one piece at
+a time and compare the result on the same work; the vendor's own attempt to cut everything at once lost
+the performance and hid which piece had carried it. A piece backed by a kit measurement stays until a new
+measurement says otherwise.
+
 **Applied on 2026-12-21** [PROJECT]. `opus` and `sonnet` now resolve to Opus 5.6 and Sonnet 5.6, so the
 rows below that were **measured** or **observed** on Opus 5.5 or Sonnet 5.5 are history: the
 `adversarial-reviewer` effort A/B, the vision pass, and the Sonnet arm of the `web-researcher` provenance

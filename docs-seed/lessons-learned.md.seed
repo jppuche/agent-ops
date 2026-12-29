@@ -10,7 +10,7 @@ maintenance: append-only
 
 # Lessons Learned
 
-Validated patterns and post-mortems. Append-only. Two sections:
+Validated patterns and post-mortems. Append-only: an entry is not rewritten, but it can be retired. When its cause is gone or a later model no longer needs it, add `Retired YYYY-MM-DD: <why>` under it and stop applying it; rules pile up when nobody does. Two sections:
 
 1. **Seed patterns** (below): universal, method-level lessons that ship with the kit. Applicable unless proven otherwise.
 2. **Project lessons**: emerge from work on this project (graduate after 3+ repetitions or significant impact).

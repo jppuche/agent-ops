@@ -67,7 +67,12 @@ reason `convergence != evidence` is a rule here and not a slogan:
    orchestrator's own re-check of every decision-driving finding (sec 5, sec 8).
 3. **Failing to communicate new evidence.** Once an apparent consensus forms, agents rarely volunteer
    the private evidence that would overturn it. *Mitigation [PROJECT]: collect independently first* -
-   ask each agent what it saw that the others did not, before it sees their answers.
+   ask each agent what it saw that the others did not, before it sees their answers. The vendor later
+   measured the cost of skipping this (*The political economy of multi-agent
+   governance*, anthropic.com, 2026-12-09, read raw 2026-12-28; 40 simulated runs): with a shared
+   message board, Sonnet 5.5 agents held the wrong belief 69% of the time against 32% with no
+   communication, and Haiku 5.5 57% against 37%. Posting raw evidence only helped Opus 5.5 converge and
+   Sonnet 5.5 a little (58%, still worse than no board), and did not help Haiku 5.5 (60%).
 
 **The paper's own caveat: mitigations 2 and 3 pull against each other.** Verbatim: *"These two
 failures - converging on an answer prematurely and failing to communicate new evidence - are in one respect
@@ -218,7 +223,7 @@ Halt condition from sec 2 applies: max 3 rounds, halt on convergence.
 
 **Fan-out failure modes** [DIRECT_FETCH, same source as sec 2 Scaling tiers]: (1) sprawl - subagents spawning unsolicited work or over-searching trivial queries; (2) synchronous bottleneck - the orchestrator waiting serially for what it dispatched in parallel; (3) duplication from diffuse task boundaries - two subagents covering the same ground from different queries; (4) compounding - early subagent error propagated to synthesis without an intermediate gate (mitigation: sec 5).
 
-**Competing hypotheses (debug):** for complex bugs (e.g. an ambiguous root cause - is the fault in our code, or upstream in the source/system?), spawn 3-5 agents with DIFFERENT theories in parallel - sequential investigation suffers anchoring bias.
+**Competing hypotheses (debug):** for complex bugs (e.g. an ambiguous root cause - is the fault in our code, or upstream in the source/system?), spawn 3-5 agents with DIFFERENT theories in parallel - sequential investigation suffers anchoring bias. Give each one different evidence too (one the logs, one the code, one the data): theories drawn from the same evidence tend to share its blind spot (vendor practice, *A harness for every task*, claude.dev, 2026-06-02, read raw 2026-12-28).
 
 ## 5. Research Synthesis Gate
 
@@ -232,7 +237,7 @@ Halt condition from sec 2 applies: max 3 rounds, halt on convergence.
 
 **Step 1 - Triage claims by decision impact:**
 From all agent outputs, identify the top 3-5 claims that would most change decisions if they were wrong. Priority order:
-1. **Costly negations** ("X doesn't exist", "no tool for Y") - these close doors
+1. **Costly negations** ("X doesn't exist", "no tool for Y") - these close doors. A worker's "not feasible" is one of them, and weak evidence: in one vendor run helpers judged 47 of 60 statements infeasible within budget and the team proved most of them (*Safely scaling multi-agent teams with Claude Fable 5.2*, claude.dev, 2026-11-09, read raw 2026-12-28; one run)
 2. **Surprising positives** ("X has 17k stars", "Y solves the exact problem") - these open doors
 3. **Quantitative claims used for comparison** (star counts, pricing, feature counts)
 
@@ -301,7 +306,7 @@ The verification gate above (Step 2) runs once - orchestrator re-verifies top 3-
 Agents on long tasks stop mid-stream - documented for Sonnet at `low` / `medium` and for Haiku at `low` with a long system prompt (`system/model-playbook.md` sec 4), observed in the field on Sonnet. A continuation prompt must carry (for a Haiku agent that refused or stopped, re-dispatch on Sonnet with this same structure instead of resuming it - `agent-dispatch` sec 6):
 
 1. The agent's previous partial output (inline - agents have no session context)
-2. Relevant snippets from parallel agents (so it doesn't re-investigate covered ground)
+2. Relevant evidence from parallel agents (so it doesn't re-investigate covered ground): the raw rows with their sources, not their conclusions (sec 1)
 3. The schema block repeated (not linked)
 4. Explicit instruction: "Complete using the schema. Do NOT re-investigate what's already covered."
 5. Remaining scope as an exact list of pending claims
@@ -473,14 +478,25 @@ Nobody watches these runs, so the failure that matters is a silent one. Write th
 - **A failed read is not a quiet day.** If a source cannot be read (tool missing, token expired, server down), keep its bookmark where it was, report from the other sources, and end with one line naming what was not read. "Nothing new" must mean the source answered.
 - **Record only what is confirmed.** Mark the run "in progress" before an outward action (post, write, commit), check the action's own success signal, and only then advance bookmarks and ledgers. If the result is unclear, mark it "maybe done" and change nothing else. Before acting, check whether this run's output already exists, so a retry does not act twice.
 - **Its notes are an input.** What a run saves for the next one is reloaded every time: save ids, dates and your own summary, not text copied from a source.
-- **Least privilege and a budget.** Read-only credentials wherever the run only reads, one place it may write, and a cost or turn cap per run.
+- **Least privilege and a budget.** Read-only credentials wherever the run only reads, one place it may write, and a cost or turn cap per run. Start the cap at three to five times a normal run and tighten it from real numbers: one set too low looks like a quiet day.
 - **Short output.** An item earns a line only if the reader would act on it; a count is not an item.
+
+Eight more, from the same post and three others [vendor practice, no figures: *Building always-on agents*, claude.com, 2026-11-13; *Using a "chaos loop" to harden the Claude Docs launch*, claude.dev, 2026-11-17; *Long-running Claude for scientific computing*, anthropic.com, 2026-03-23; all read raw 2026-12-28]:
+
+- **Re-check each item right before publishing it**; the source may have changed since the run read it.
+- **Stop if the run cannot read its own instructions** or preferences file, and say so. Never continue on defaults.
+- **Name the time zone** for every date the run computes; the server's is not the reader's.
+- **One active worker per queue.** A second event waits for the next run or joins the current one.
+- **A question for the human ends the run.** Save the state; the answer starts a new run. Nothing sits waiting.
+- **List beforehand what needs approval** (anything hard to undo), so the run stops there and nowhere else.
+- **Commit after each meaningful unit of work**, so an interrupted run loses one unit.
+- **Write down what was tried and failed, and why**, or the next run repeats it.
 
 ### Selector heuristic
 
 Answer in order and stop at the first that settles it:
 
-0. **Can the main loop do it with a skill or a tool?** Then do it there - no agent, no session (sec 2 damper).
+0. **Are the steps deterministic?** Then write a script and run it: no agent reasons through steps a rule already settles. **Can the main loop do it with a skill or a tool?** Then do it there - no agent, no session (sec 2 damper).
 1. **Does the project allow the vehicle?** The `CLAUDE.md` *Environment* block rules some out (anything that bills outside the plan, large fan-outs without a go-ahead). A ruled-out vehicle is still worth one line to the human when it would clearly fit: "a workflow would suit this; the project does not allow it here".
 2. **Run the 2x2 (sec 2)** -> the rigor, and whether agents are needed at all.
 3. **Who holds the plan?**
@@ -501,6 +517,8 @@ unless a bullet says otherwise.
 - **Subagent definitions** (`.claude/agents/*.md`) carry more than `tools` + `model`: `effort`, `maxTurns`, `disallowedTools`, `skills` (preloaded), `mcpServers`, `hooks`, `memory`, `background`, `isolation: worktree`, `permissionMode`, `omitClaudeMd`, `color`. Use them - a capped, read-only, right-sized role is cheaper to trust than a long prompt asking for the same. Unknown keys are ignored silently: re-read every definition you write.
 - **What a subagent starts with**: its own system prompt, your task message, the full CLAUDE.md hierarchy, and a git snapshot. **Not** the conversation, and **not** the files this session already read. Anything it needs, name it in the prompt. Observed once (2026-09-29): the CLAUDE.md hierarchy it got, `@`-imported `status.md` included, was the parent session's startup copy, not the file at dispatch. If another session may have edited an auto-loaded doc since then, tell the agent to read that doc from disk (`system/model-playbook.md` section 7).
 - **Defaults worth knowing**: nesting depth 3, 64 concurrent subagents (32 with 4 GB of memory or less; 20 before Claude Code v2.1.349, changelog read raw 2026-12-21), and a completed subagent stays addressable - you can resume it with `SendMessage` instead of re-spawning and re-paying for its context. Use that for fix rounds: resume the executor that built the artifact; keep reviewers fresh. Before v2.1.299 a name stopped resolving after the CLI restarted - address it by agent ID; a name taken over by a newer agent is refused, not misdelivered.
+- **A shared limit needs a written rule, not only a cap** (*The political economy of multi-agent governance*, anthropic.com, 2026-12-09, read raw 2026-12-28; 50 simulated agents sharing one hourly API limit). Left alone, Opus 5.5 agents merged 20% of urgent fixes in time; told what the shared calls were for, and where to read everything else, 100%. Equal quotas and free messaging gave 81%, a price per call 20%. The rule was voluntary, and the authors already knew the right one. In a fan-out that shares a rate limit, say in every prompt what the limit is for and what to use instead.
+- **The machine usually gives out before the agent cap**: what the agents build and test shares its memory, disk and CPU. In one vendor setup more than half of the 100-agent runs on a single machine had to be stopped or restarted (*Safely scaling multi-agent teams with Claude Fable 5.2*, claude.dev, 2026-11-09, read raw 2026-12-28). Size a fan-out by the load each agent adds, not by the limit above.
 - **Background subagents get fewer tools** (sub-agents page; changelog v2.1.302). In the desktop app and VS Code, the main session's subagents run in the background by default (`CLAUDE_CODE_FORK_SUBAGENT=0` makes Claude wait for them; in `claude -p` that wait has a 10-minute ceiling, v2.1.328); a subagent's own subagents run in the foreground. A background subagent keeps every MCP tool but only a fixed list of built-in tools (`Read`, `Grep`, `Glob`, `LSP`, `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`, `Artifact`, `ListPlugins`, `ListSkills`, `SearchPlugins`, `SearchSkills`, `REPL`, and `SubagentHandback` when it reports through that tool, plus `Agent` / `ExitPlanMode` by their own rules; list re-read raw 2026-12-21); anything else in a role's `tools:` is dropped **without an error**. All seven kit roles fit the list (checked 2026-10-30). Re-check whenever a role gains a tool.
 - **Dynamic Workflows / `/deep-research`**: runs in the background, session-scoped, resumable in the same session. `/deep-research` needs the WebSearch tool. Read 2026-11-10 (workflows page): up to 16 concurrent agents by default and 1,000 per run; a size guideline (`small` under 5 agents, `medium` under 10, `large` under 50; default `medium`, `small` on Pro) is advice to Claude, not a cap; a run that schedules more than 25 agents or projects past 1.5M tokens shows a `Large workflow` warning that does not stop it. Each agent runs on the session's model unless the script or the prompt names another: on a Fable session, ask for a smaller model on the stages that do not need it.
 - **Ultracode** (read 2026-11-10, model-config and workflows pages): a session setting, not an effort level. With it on, Claude plans a workflow for each substantive task, the `Large workflow` warning does not appear, the concurrent-subagent limit is not enforced, and in auto mode the first workflow launch is not put to the user. `/effort ultracode off` turns it off.
