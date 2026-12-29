@@ -23,9 +23,10 @@ assumptions:
   - Subagents (Agent/Explore/Workflow) inherit web tools (WebFetch/WebSearch) when the harness exposes them; verified 2026-06-05. Re-read 2026-11-24: a session signed in with a claude.ai account reads pages through the built-in `web-fetch` subagent and has no `WebFetch` of its own, while a subagent it starts still calls `WebFetch` itself
 ---
 
-# Agent Orchestration v0.19
+# Agent Orchestration v0.20
 
-**Last updated:** 2026-11-24 | **Version:** 0.19 (built on 0.18; independent review of the research wing: sec 3-4 tracks are an objective with boundaries, not scripted steps and queries; sec 2 says what the research prefix buys and what bounds the damage; sec 5 treats a researcher's report as untrusted for instructions; web-tool facts re-read)
+**Last updated:** 2026-12-28 | **Version:** 0.20 (built on 0.19; vendor blog read: raw evidence instead of conclusions between agents, a rule for shared limits, eight more unattended-run rules, *What a long session costs*, *Where the kit does not arrive whole*, what each boundary does not cover; only the statements dated 2026-12-28 were re-read)
+**Before that:** 0.19, 2026-11-24 (independent review of the research wing: sec 3-4 tracks are an objective with boundaries, not scripted steps and queries; sec 2 says what the research prefix buys and what bounds the damage; sec 5 treats a researcher's report as untrusted for instructions; web-tool facts re-read)
 **History:** versions 0.6 - 0.18 are in the kit's `CHANGELOG.md` (0.18, 2026-11-24: the configuration card, *When delegation pays*; 0.16, 2026-11-10: the orchestrator is Opus or Fable, *When to evaluate the working configuration*, the rebuilt sec 6 menu, sec 7 defaults by project type; 0.14 and 0.15, 2026-11-04, added the parallel-sessions channels, authority rules, *Who messages whom* and *Use cases* in sec 6).
 
 ## TL;DR
