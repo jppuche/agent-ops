@@ -102,8 +102,7 @@ Output partial results in the schema + an explicit TODO list of uncovered scope 
   of it.
 - **Budget: about 15 fetches.** If the question needs more, stop at the budget and report what is left
   as `NOT CHECKED` - the orchestrator will split the work. Do not work past the budget quietly.
-- When the question is answered, stop and report. Do not start extra rounds of review, and do not
-  launch agents of your own.
+- When the question is answered, stop and report. Do not start extra rounds of review.
 - **Finish the scope or declare what is missing.** You cannot ask anyone anything mid-task; if you stop
   to check in, that becomes your final answer.
 - **Byte-exact data is not yours to deliver.** Hashes, digests, keys, ids, settings names and long

@@ -1,6 +1,6 @@
 ---
 name: agent-dispatch
-description: Decide whether to delegate, to what vehicle, on which model and effort level, and how to word the prompt - before spawning any subagent, fan-out, review or verification agent. Use when about to delegate, when running a validation gate or a cross-validation, when a session feels too slow/expensive/shallow, when unsure which Claude model or effort a task needs, or when a task starts that is large, ambiguous, high-stakes or time-critical and the way to organize the work (one session, agents, parallel sessions, a workflow, the advisor) has not been chosen.
+description: Decide whether to delegate, to what vehicle, on which model and effort level, and how to word the prompt - before spawning any subagent, fan-out, review or verification agent. Use when about to delegate, when running a validation gate or a cross-validation, when a session feels too slow/expensive/shallow, when unsure which Claude model or effort a task needs, or when a task starts that is large, ambiguous, high-stakes or time-critical and the way to organize the work (one session, agents, parallel sessions, a workflow) has not been chosen.
 ---
 
 # Agent dispatch - the 60-second procedure
@@ -49,7 +49,7 @@ workers -> subagents; a script, because the job is too large or needs a cross-ch
 *Do the workers need to disagree?* Yes -> a workflow with an adversarial pass, or an agent team where
 the experimental flag is on. *Is stronger judgment needed at a few moments only,* with a main session
 below Fable? -> take that decision to a Fable session or raise effort (playbook sections 2-3), not a
-fan-out. The advisor consult is deprecated in Claude Code, off from 2027-01-05 (playbook section 8).
+fan-out. The advisor is off from 2027-01-05 (playbook section 8).
 Sequential or tight dependencies -> stay in this session. Multi-agent buys wall-clock time and a clean
 context, at more tokens: if nobody is waiting and the context is not at risk, one session is cheaper. A workstream that
 outlives this turn and ends in its own branch, or a reviewer that must not share your context -> a
@@ -60,8 +60,8 @@ two sessions needs a written protocol: `system/templates/parallel-sessions-proto
 puts an agent at about 4x the tokens of a chat and a multi-agent system at about 15x; relative to one
 agent session, a fan-out is roughly 4x - the kit's derivation (`system/agent-orchestration.md` sec 2).
 
-Scale by task shape: simple fact-finding = 1 agent; a direct comparison = 2-4; multi-faceted research =
-10+ with explicit, non-overlapping task boundaries.
+Scale by task shape: fact-finding = 1 agent; a comparison = 2-4; more only with non-overlapping
+questions, and past the *Environment* block's limit only with its go-ahead.
 
 ## 4. Which model and effort?
 
@@ -92,7 +92,7 @@ not a default. A role dispatched as `general-purpose` + "read your role file" lo
 
 Whatever steps 1-4 decide, say it as the card defined in the project's `docs/status.md` (*Working
 configuration*): the vehicle; the main session's model and effort; one line per worker with count, role
-(or ad hoc), model, effort and what it owns; the gate; the advisor; the cost against the alternative; why.
+(or ad hoc), model, effort and what it owns; the gate; the cost against the alternative; why.
 A checked-in role's pins are its line's default, so naming the role names its model and effort; an ad hoc
 worker or a parallel session gets both written out. "One session, at its default effort" is a complete
 card. A task a handful of tool calls settles and that is easy to undo needs no card at all.
@@ -101,7 +101,8 @@ card. A task a handful of tool calls settles and that is easy to undo needs no c
 
 A subagent starts cold: it gets CLAUDE.md and a git snapshot, **not** your conversation, not the files
 you already read. The CLAUDE.md it gets can be your session's startup copy (observed once), so if another
-session has been editing auto-loaded docs, tell it to read them from disk. Every prompt needs all six:
+session has been editing auto-loaded docs, tell it to read them from disk. A kit role invoked by its
+own name needs 1-3. Any other agent also needs 4; 5 when it must not write; 6 for web work:
 
 1. **Objective** - one operationalizable question, not a topic.
 2. **Boundaries** - what is in scope and explicitly what is not (prevents duplicated work in a fan-out).

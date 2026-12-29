@@ -19,8 +19,8 @@ Report GO/NO-GO with detail per check. **Any red in a blocking check = NO-GO**; 
 
 Typical checks:
 
-1. **Runtime version** meets the minimum the team needs (e.g. `claude --version`, language/tool versions). Where a command does not exist on this machine (a desktop-app install has no `claude` on PATH), record the check as `NOT CHECKED` with that reason; it is not a failed check.
-2. **Required flags / config** active (e.g. `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` for a team; any env the run depends on).
+1. **Runtime version** meets the minimum the team needs (e.g. `claude --version`, language/tool versions). Where a command does not exist on this machine (a desktop-app install has no `claude` on PATH), record the check as `NOT CHECKED` with that reason; it is not a failed check and does not by itself make the verdict NO-GO: name it beside the verdict. [blocking]
+2. **Required flags / config** active (e.g. `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` for a team; any env the run depends on). [blocking]
 3. **Input integrity - structure**: the source inputs have the expected schema/shape; report drift field by field if any. [blocking]
 4. **Input integrity - hashes**: record hashes of the source inputs so post-flight can verify they were not mutated. [blocking]
 5. **Dependencies**: required packages/tools installed; record versions.

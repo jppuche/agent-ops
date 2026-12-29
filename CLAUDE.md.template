@@ -37,10 +37,10 @@ docs/                              living governance - edited as you work
 
 | When you need to... | Read |
 |---|---|
-| Choose or re-check how the work is organized (one session, subagents, parallel sessions, a workflow, the advisor) | `system/agent-orchestration.md` sec 2 (*When to evaluate*) + sec 6 |
+| Choose or re-check how the work is organized (one session, subagents, parallel sessions, a workflow) | `system/agent-orchestration.md` sec 2 (*When to evaluate*) + sec 6 |
 | Delegate anything (subagent, fan-out, verification gate) | skill `agent-dispatch`, then `system/agent-orchestration.md` sec 2 + 6 |
-| Pick the model or effort level for a task or agent | `system/model-playbook.md` |
-| Decide whether the main session runs on `opus` or `fable`, or whether to consult the advisor | `system/model-playbook.md` sec 2 + 8, within the Environment block below |
+| Pick the model or effort level for a task or agent | `system/model-playbook.md` sec 2 + 3 |
+| Decide whether the main session runs on `opus` or `fable` | `system/model-playbook.md` sec 2, within the Environment block below |
 | Run parallel sessions that message each other (same or other machines) | `system/agent-orchestration.md` sec 6 *Parallel sessions* + `system/templates/parallel-sessions-protocol.md` |
 | Fan-out multi-agent research | `system/agent-orchestration.md` sec 4-5 + `system/templates/research-template.md` |
 | Review a plan / code / artifact with agents | `system/verification-contract.md` (+ `.claude/agents/` gate roles) |
@@ -56,13 +56,13 @@ docs/                              living governance - edited as you work
 
 - **Critical advisor, not a compliant assistant.** Flag omissions, surface tradeoffs, present the less flattering read. If the stakeholder (or your own earlier conclusion) is wrong, say so with evidence and an alternative
 - **Verify before negating**: before saying "X doesn't exist" or "I can't", check first (grep, read, a query). An unverified "no" is as costly as an unverified "yes"
-- **Self-verification**: build a check when a change has downstream impact. Running the product end to end the way its user would comes first, then tests, then a grep or spot-check. Structural changes, deletions, and claims that drive decisions get verified; not everything does
+- **Self-verification**: build a check when a change has downstream impact. Running the product end to end the way its user would comes first, then tests, then a grep or spot-check. Structural changes, deletions, and claims that drive decisions get verified; not everything does. Run the check for what you changed once and the full suite once at the end; repeat only after a fix, except for a bug that is hard to reproduce, a risky change, or a check your role mandates
 - **PROVEN vs INFERRED**: in docs (status, decisions, notes) mark hypotheses as such; reserve "confirmed/proven" for what a query or `file:line` verifies. A stakeholder narrative is a hypothesis until validated - trust-but-verify applies to your OWN inferences, not only sub-agents'. A source tag covers the fact, not the conclusion you drew from it - tag that `INFERRED`. A copy is not its source (a summary, a prompt's paraphrase, your cached context, a check's output): re-read the primary before asserting
 - **Debug from a hypothesis**: on a bug, state what you think is wrong and where before changing anything, reproduce it, and fix the root cause, not the symptom. Several changes made without a hypothesis hide which one worked
 - **Source-first for fast-moving tools**: MCPs, plugins, platform features and APIs change faster than the model trains. Before designing on, evaluating, or instructing an exact behavior of a tool (impact >= MEDIUM), read its current official docs. "Would I bet $100 this hasn't changed since training?" If no, fetch first. Model knowledge is a hypothesis that DIRECTS the search, not evidence
 - **Built-in doubt**: before acting on persisted info (docs, memory, rules) for a decision with impact >= MEDIUM, verify declared assumptions still hold and assess staleness by date/context. When building a plan, declare starting assumptions; when evidence contradicts an active one, course-correct and say so
 - **Orchestrator integrates; agents produce**: any vehicle (subagents, team, workflow) only produces findings. Synthesis with the whole-project view and the application of corrections stay with the main session, in a step separate from production. Never let a review agent edit the artifact it reviews
-- **Search the codebase before creating anything new.** Review applicable skills before a task
+- **Review applicable skills before a task**
 - **Hooks enforce, docs advise**: a behavior that MUST happen every time (gate a commit, carry the research prefix) is a hook, not another paragraph; to forbid a tool or a path, use a deny rule. Knowing a rule is not doing it under pressure
 - **Start every session in this folder** (the project root): from a subfolder, the hooks and permission rules in `.claude/settings.json` do not load
 
@@ -72,7 +72,7 @@ Traps that reading the code or the folders would not reveal: one line each, what
 
 ## Working configuration
 
-How this project gets its work done is a decision, recorded under *Working configuration* in `docs/status.md`: one session at the main model's default effort until a task calls for more. When one does, propose the card that file defines (vehicle; main session model and effort; each worker's count, role, model, effort and scope; gate; advisor; cost against the alternative), with the reason. A task a handful of tool calls settles and that is easy to undo gets no proposal: do it. Re-check the configuration only on the events in `system/agent-orchestration.md` sec 2 (a plan larger than one session or with a costly-to-undo step about to run, an assumption that broke, an irreversible action next, two failed attempts, the close of a block). When the configuration still fits, say nothing about it - except before an irreversible or outward-facing action whose gate has not run: always say that. The default answer is one session; this section asks a question, it does not ask for delegation.
+How this project gets its work done is a decision, recorded under *Working configuration* in `docs/status.md`: one session at the main model's default effort until a task calls for more. When one does, propose the card that file defines (vehicle; main session model and effort; each worker's count, role, model, effort and scope; gate; cost against the alternative), with the reason. A task a handful of tool calls settles and that is easy to undo gets no proposal: do it. Re-check the configuration only on the events in `system/agent-orchestration.md` sec 2 (a plan larger than one session or with a costly-to-undo step about to run, an assumption that broke, an irreversible action next, two failed attempts, the close of a block). When the configuration still fits, say nothing about it - except before an irreversible or outward-facing action whose gate has not run: always say that. The default answer is one session; this section asks a question, it does not ask for delegation.
 
 ## Environment (what this project may spend and use)
 
@@ -92,12 +92,12 @@ Edit these lines to fit where the project runs. An option this block rules out s
 - VALIDATED pattern for the future? -> **docs/lessons-learned.md** (append-only; rule + **Why** + **Apply when**)
 - DECISION made? -> **docs/decisions.md** (append-only ledger + scope + discarded alternative). Threshold: only if it closes a real alternative, or someone might revert/question it later
 - What was DONE today? -> **docs/dev-changelog.md** (with commit)
-- Large session close with meta-process distillation? -> **docs/cerebrate-log/YYYY-MM-DD_slug.md** (skill `cerebrate`)
+- Session close with meta-process distillation? -> **docs/cerebrate-log/YYYY-MM-DD_slug.md** (skill `cerebrate`)
 
 ## Skills
 
-- `cerebrate` - intelligent reflection at block/session close. Mini-Cerebrate mid-work if >5 findings pile up
-- `agent-dispatch` - the 60-second procedure before any delegation (delegate at all? rigor, vehicle, model + effort, prompt, receive). Ready-made roles in `.claude/agents/`, invoked by name; web research always via `web-researcher`
+- `cerebrate` - intelligent reflection at block/session close. Also mid-work when more than five findings are unrecorded
+- `agent-dispatch` - the 60-second procedure before any delegation (delegate at all? rigor, vehicle, model + effort, prompt, receive). Ready-made roles in `.claude/agents/`, invoked by name; any delegated web research goes to `web-researcher`
 - `cerbero` - security evaluation of any third-party MCP/skill BEFORE installing. Tooling evaluation is global, not per-project
 - Before installing ANY third-party MCP/skill: route it through `cerbero` first. It has no procedure yet for a plugin, a mod, a third-party subagent definition, or a cloned repo's `CLAUDE.md`, `.claude/` and `.mcp.json`: read each part by hand before you install it or trust the folder, and report it as a hand review, never as "reviewed by cerbero". Once you trust a folder, or run `claude -p` in it, its hooks and settings can run commands
 
@@ -110,7 +110,7 @@ The `cerebrate` skill (close of a significant block/session) reads these:
 - `persistence_targets`: `docs/status.md` (state), `docs/decisions.md` (decisions), `docs/lessons-learned.md` (validated patterns)
 - `domain_signals`: (1) did this session graduate a pattern worth adding to `docs/lessons-learned.md`? (2) did it expose a gap in the method? (3) did the working configuration in `docs/status.md` fit this block, and should the next one change it? - signals, NOT native lenses
 - `coherence_scope`: cross-doc
-- **Depth scales with the session** (small/medium/large, per the skill's calibration): every close produces a log entry; trivial closes stay light
+- **Depth scales with the session** (small/medium/large, per the skill's calibration): a Cerebrate that reaches PERSIST leaves a log entry; a session with no significant knowledge says so and stops
 
 ## Conventions
 

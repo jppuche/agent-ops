@@ -17,7 +17,7 @@ metadata:
 
 ## Identity
 
-A moment of deep, intelligent reflection. Mine the full conversation for both explicit knowledge (facts, decisions, data, corrections) and implicit insights (patterns the user revealed without articulating, connections between disparate topics, unstated implications, workflow patterns that emerged organically).
+Mine the full conversation for both explicit knowledge (facts, decisions, data, corrections) and implicit insights (patterns the user revealed without articulating, connections between disparate topics, unstated implications, workflow patterns that emerged organically).
 
 Two equally valuable outputs: (1) a strategic intelligence brief, and (2) curated documentation updates that make each target doc measurably more useful for future sessions.
 
@@ -126,7 +126,7 @@ If the LOG write fails (permissions, disk, path issues), warn the user but do no
 
 The flow adapts to session size: depth scales with how much knowledge the session produced. Do the coherence reads yourself; hand a slice to a subagent only when those reads would flood this context and the slice needs nothing from the rest (skill `agent-dispatch`).
 
-The LOG phase always executes regardless of session size. Even a small Cerebrate produces a log entry - frequency and calibration data are valuable for skill auditing over time.
+A Cerebrate that reaches PERSIST always gets a log entry, whatever the session size - frequency and calibration data are valuable for skill auditing over time. A session with no significant knowledge stops in REFLECT and leaves none.
 
 ## Example (domain-agnostic)
 
@@ -138,10 +138,9 @@ In a session where a team discussed API redesign with performance benchmarks:
 |---|---|---|
 | Benchmarks show 3x throughput with cache layer | CONFIRMS | Caching investment justified. Accelerate implementation. |
 | Auth service uses deprecated OAuth flow | CHALLENGES | Timeline assumed auth was v2-ready. Migration required first. |
-| Competitor launched GraphQL API yesterday | WINDOWS | Market window for REST-first advantage closing. Ship v2 before they iterate. |
 | Team member revealed deep gRPC experience | OPENS | gRPC gateway option not previously considered. Evaluate as v2.1. |
 
-**Implicit:** The team's instinct to benchmark before committing reveals an engineering culture worth codifying as a project decision-making pattern.
+**Implicit:** The OAuth problem surfaced only because the benchmark ran against the real auth service, not the design doc. Worth proposing "check against the real dependency before estimating" as a project practice. (No WINDOWS row: nothing time-sensitive came up, and a lens with nothing in it is left out.)
 
 **Coherence:** Updating ROADMAP.md with auth dependency requires SPRINT-PLAN.md timeline adjustment and STATUS.md milestone revision.
 
