@@ -42,9 +42,14 @@ INDEXES = {
 INDEX_SKIP = ("https://platform.claude.com/docs/en/api/",)
 POSTS_URL = "https://claude.dev/llms.txt"
 SITEMAP_URL = "https://www.anthropic.com/sitemap.xml"
-# Sitemap sections worth a look: announcements and product pages. One-segment paths are
+# Sitemap sections worth a look: announcements, product pages and the research section (where
+# the engineering posts live since /engineering/ redirects there). One-segment paths are
 # product and launch pages.
-SITEMAP_KEEP = ("news/", "claude/", "features/")
+SITEMAP_KEEP = ("news/", "claude/", "features/", "research/")
+# claude.com: only the articles and guides. The rest of that sitemap is marketplace listings,
+# customer stories, webinars and translations.
+RESOURCES_URL = "https://claude.com/sitemap.xml"
+RESOURCES_KEEP = ("resources/articles/", "resources/guides/")
 
 # Folders whose vendor citations decide which doc pages are watched (derived, not hand-kept).
 CITING = ["system", "agents", "skills", "docs-seed", "CLAUDE.md.template"]
@@ -331,11 +336,12 @@ def read_posts():
     return cur, lambda u: f"Source: {u}\n\n{fetch_ok(raw[u])}"
 
 
-def read_sitemap():
+def read_sitemap(url=SITEMAP_URL, host="www.anthropic.com", keep=SITEMAP_KEEP, top_level=True):
+    """URLs of one host in a sitemap whose path starts with `keep` (or has one segment)."""
     cur = {}
-    for loc in re.findall(r"<loc>\s*(https://www\.anthropic\.com/[^<\s]*)", fetch_ok(SITEMAP_URL)):
-        path = loc.split("anthropic.com/", 1)[1].strip("/")
-        if path and (path.startswith(SITEMAP_KEEP) or "/" not in path):
+    for loc in re.findall(r"<loc>\s*(https://" + re.escape(host) + r"/[^<\s]*)", fetch_ok(url)):
+        path = loc.split(host + "/", 1)[1].strip("/")
+        if path and (path.startswith(keep) or (top_level and "/" not in path)):
             cur[loc] = path
     if len(cur) < 20:
         raise SourceError(f"only {len(cur)} URLs parsed: the sitemap layout changed")
@@ -456,8 +462,13 @@ def run(state, out_dir):
         cur, getter = read_sitemap()
         return diff_seen("anthropic.com-sitemap", SITEMAP_URL, cur, old, write, getter)
 
+    def resources(old):
+        cur, getter = read_sitemap(RESOURCES_URL, "claude.com", RESOURCES_KEEP, top_level=False)
+        return diff_seen("claude.com-resources", RESOURCES_URL, cur, old, write, getter)
+
     step("claude.dev-posts", "seen", "claude.dev-posts", posts)
     step("anthropic.com-sitemap", "seen", "anthropic.com-sitemap", sitemap)
+    step("claude.com-resources", "seen", "claude.com-resources", resources)
 
     if not baseline:
         try:

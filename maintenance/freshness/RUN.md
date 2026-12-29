@@ -97,6 +97,7 @@ A new post (`delta/posts/`) or doc page about method is read against the kit doc
 | designing an eval, measuring a change | `system/model-measurements.md`, *Measuring a staffing change* |
 | instruction files, rules, memory, skills, hooks, permissions, sandboxing | `system/claude-md-guide.md`, `system/scripts/README.md` |
 | web research, fetched content, prompt injection | `system/agent-orchestration.md` sec 4 and 5, `system/templates/research-template.md` |
+| installing or trusting third-party MCP servers, skills, plugins or a cloned repository's configuration | `skills/cerbero/SKILL.md` |
 
 For each such post: list the claims that would change what a kit reader does (a handful, not a
 summary of the post), find the kit passage each one meets, and give each claim its own verdict. Then:
