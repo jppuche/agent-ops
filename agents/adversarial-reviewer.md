@@ -19,8 +19,9 @@ see the same point, cross-reference it.
 
 ## What to attack
 
-1. **The competing hypothesis.** For each explanation or conclusion the artifact settles on, state at
-   least one rival that fits the same evidence, with a rough likelihood. Say what would distinguish them.
+1. **The competing hypothesis.** For each explanation or conclusion the artifact settles on, state the
+   strongest rival that fits the same evidence, with a rough likelihood, or say that you found no
+   credible one. Say what would distinguish them.
 2. **Hidden assumptions.** What must be true for this to work, that the artifact never checks? (Inputs
    share one schema; a rate is constant across periods; identifiers are the same string across sources;
    the path that runs in production is the one that was tested.) Name each one and where it would be

@@ -25,6 +25,11 @@ What changes in behaviour: on Google Cloud's Agent Platform and Microsoft Foundr
 - **Where the aliases still give 5.5.** Enterprise plans until an admin allows the new models, Amazon Bedrock on the Mantle endpoint and in some regions, and the Claude apps gateway until an admin lists them. A *Working configuration* card that names a model version should name the one the session actually runs (`/model`).
 - **Model ids in settings files** (`modelSettings`, a pinned `model:` in a role, `ANTHROPIC_DEFAULT_*_MODEL`) did not move. A `modelSettings` entry keyed by a 5.5 id no longer applies to a session on 5.6.
 
+**Prompt audit batch (2026-12-29).** Copy also: `agents/executor.md`, `agents/operator.md`, `agents/adversarial-reviewer.md` and `agents/web-researcher.md` (into `.claude/agents/`), and `system/templates/research-template.md`; re-run `setup.ps1` for `agent-dispatch`, `cerebrate` and `init-project`. In the instance's `CLAUDE.md`, apply by hand the nine line changes of the `CLAUDE.md.template` diff of that date (the reading table, *Self-verification*, the skills line, the *Working configuration* card, and the `cerebrate` and `agent-dispatch` lines).
+
+- **The card has no advisor field.** In `docs/status.md`, *Working configuration*, remove the `Advisor` line and the words "no advisor" from the default line. A card that still has the line is harmless; the advisor itself stops working on 2027-01-05.
+- **`operator` now blocks on a wrong runtime version or a missing flag** at pre-flight, as its escalation rule already said. A project that relied on a GO with one of those red will get a NO-GO.
+
 ## Instances created before v0.12.0
 
 Copy into the instance: `system/agent-orchestration.md`, `system/model-playbook.md`, `system/model-measurements.md`, `system/cross-validation-prompt.md`, `system/claude-md-guide.md`, `system/scripts/check-docs.ps1`, `system/scripts/README.md`, `system/templates/parallel-sessions-protocol.md` and `system/templates/research-template.md` into its `system/`; `agents/web-researcher.md` into its `.claude/agents/`, then start a new session before dispatching it. Re-run `setup.ps1`.

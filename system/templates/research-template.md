@@ -25,16 +25,6 @@ related_docs:
 > Mandatory sections marked (M). Optional sections marked (O).
 >
 > **Version:** 2.6 | **Created:** 2026-04-02 | **Updated:** 2026-11-24
->
-> **Changelog:**
-> - v2.6 (2026-11-24): independent review of the research wing. Provenance tags glossed in the prefix, and `DIRECT_FETCH` / `AGGREGATOR` told apart by the kind of source (in a fixture test the same fetched blog claim was tagged `DIRECT_FETCH` by 3 of 3 runs without the gloss and `AGGREGATOR` by 3 of 3 with it); a search result may carry a model-written summary (`SEARCH_INDEX` covers it); *What the web tools do* re-read (the built-in `web-fetch` subagent, the search refill, hosts WebFetch refuses, the domain check, permission rules); the raw-page recipe keeps the page out of the context; the untrusted-content block names the outbound channels and the report as a relay.
-> - v2.5 (2026-11-14): header field *Disclosed bias and asymmetry* and a per-lane tally in the Verification Log (verification allocation, `system/agent-orchestration.md` sec 5 Step 2b); the Research Prompt Prefix names documentation pages that address agents as untrusted instructions; new section *Raw-page verification recipe*.
-> - v2.4 (2026-11-10): the untrusted-content block says what wrapping does and does not do (it lowers the risk of hijacking, it does not remove it); the limit on damage is the researcher's tool list and its missing project context.
-> - v2.3 (2026-11-10): the Research Prompt Prefix gains *How the web tools behave* (a fetch answers an extraction prompt, long pages come in parts, a repeat fetch is the cached copy, redirects are reported, search returns titles and URLs, searches are a shared budget); `SEARCH_INDEX` redefined to match; new section *What the web tools do* with the dated numbers; research at scale points at workflows.
-> - v2.2 (2026-06-06): Return size (distilled) section added to the Research Prompt Prefix - subagents return ~1,000-2,000 token distilled summaries, schema rows + falsified_by prioritized over prose.
-> - v2.1 (2026-06-05): Anonymized worked examples (removed real entity names from the origin note + reconciliation example). Added an "Untrusted content (security)" block to the Research Prompt Prefix: subagents must treat fetched content as untrusted data, wrap it in `<untrusted-content>` + signal-scan, and never execute embedded instructions.
-> - v2.0 (2026-04-14): Reconciled 5 competing tag taxonomies into an orthogonal matrix (Provenance x Confidence). Agent output schema now mandatory. Research prompt prefix block (copy-paste for subagents). Canonical folder structure. Evidence chain as an optional high-stakes section. Reconciliation protocol. URL-as-markdown-link mandatory. Origin: a high-stakes research session found 5 taxonomies competing across agent reports and verification logs - plus 0 URLs linkified across session artifacts.
-> - v1.0 (2026-04-02): Initial version. Core structure + verification log + source index.
 
 ---
 
@@ -376,3 +366,16 @@ Include in the continuation message:
 3. The same schema block (repeated, not linked)
 4. Explicit instruction: "Complete using the schema. Do NOT re-investigate what's already covered."
 5. Remaining scope as an exact list of pending claims.
+
+---
+
+## Template changelog
+
+- v2.6 (2026-11-24): independent review of the research wing. Provenance tags glossed in the prefix, and `DIRECT_FETCH` / `AGGREGATOR` told apart by the kind of source (in a fixture test the same fetched blog claim was tagged `DIRECT_FETCH` by 3 of 3 runs without the gloss and `AGGREGATOR` by 3 of 3 with it); a search result may carry a model-written summary (`SEARCH_INDEX` covers it); *What the web tools do* re-read (the built-in `web-fetch` subagent, the search refill, hosts WebFetch refuses, the domain check, permission rules); the raw-page recipe keeps the page out of the context; the untrusted-content block names the outbound channels and the report as a relay.
+- v2.5 (2026-11-14): header field *Disclosed bias and asymmetry* and a per-lane tally in the Verification Log (verification allocation, `system/agent-orchestration.md` sec 5 Step 2b); the Research Prompt Prefix names documentation pages that address agents as untrusted instructions; new section *Raw-page verification recipe*.
+- v2.4 (2026-11-10): the untrusted-content block says what wrapping does and does not do (it lowers the risk of hijacking, it does not remove it); the limit on damage is the researcher's tool list and its missing project context.
+- v2.3 (2026-11-10): the Research Prompt Prefix gains *How the web tools behave* (a fetch answers an extraction prompt, long pages come in parts, a repeat fetch is the cached copy, redirects are reported, search returns titles and URLs, searches are a shared budget); `SEARCH_INDEX` redefined to match; new section *What the web tools do* with the dated numbers; research at scale points at workflows.
+- v2.2 (2026-06-06): Return size (distilled) section added to the Research Prompt Prefix - subagents return ~1,000-2,000 token distilled summaries, schema rows + falsified_by prioritized over prose.
+- v2.1 (2026-06-05): Anonymized worked examples (removed real entity names from the origin note + reconciliation example). Added an "Untrusted content (security)" block to the Research Prompt Prefix: subagents must treat fetched content as untrusted data, wrap it in `<untrusted-content>` + signal-scan, and never execute embedded instructions.
+- v2.0 (2026-04-14): Reconciled 5 competing tag taxonomies into an orthogonal matrix (Provenance x Confidence). Agent output schema now mandatory. Research prompt prefix block (copy-paste for subagents). Canonical folder structure. Evidence chain as an optional high-stakes section. Reconciliation protocol. URL-as-markdown-link mandatory. Origin: a high-stakes research session found 5 taxonomies competing across agent reports and verification logs - plus 0 URLs linkified across session artifacts.
+- v1.0 (2026-04-02): Initial version. Core structure + verification log + source index.

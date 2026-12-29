@@ -3,7 +3,7 @@ doc_type: guide
 purpose: Operational playbook for dispatch + orchestration + research verification of agents. Portable and project-agnostic.
 audience: [agents, humans]
 when_to_use:
-  - Choosing or re-checking a project's working configuration (single session, subagents, parallel sessions, workflow, advisor)
+  - Choosing or re-checking a project's working configuration (single session, subagents, parallel sessions, workflow)
   - Deciding delegation mode (DIRECT / AGENTS LIGHT / VERIFIED / FULL SYSTEM)
   - Designing multi-agent research with a verification gate
   - Before any subagent fan-out with decisional impact >= MEDIUM
@@ -23,9 +23,9 @@ assumptions:
   - Subagents (Agent/Explore/Workflow) inherit web tools (WebFetch/WebSearch) when the harness exposes them; verified 2026-06-05. Re-read 2026-11-24: a session signed in with a claude.ai account reads pages through the built-in `web-fetch` subagent and has no `WebFetch` of its own, while a subagent it starts still calls `WebFetch` itself
 ---
 
-# Agent Orchestration v0.20
+# Agent Orchestration v0.21
 
-**Last updated:** 2026-12-28 | **Version:** 0.20 (built on 0.19; vendor blog read: raw evidence instead of conclusions between agents, a rule for shared limits, eight more unattended-run rules, *What a long session costs*, *Where the kit does not arrive whole*, what each boundary does not cover; only the statements dated 2026-12-28 were re-read)
+**Last updated:** 2026-12-29 | **Version:** 0.21 (built on 0.20; the working-configuration card no longer has an advisor field. 0.20: vendor blog read: raw evidence instead of conclusions between agents, a rule for shared limits, eight more unattended-run rules, *What a long session costs*, *Where the kit does not arrive whole*, what each boundary does not cover; only the statements dated 2026-12-28 were re-read)
 **History:** versions 0.6 - 0.19 are in the kit's `CHANGELOG.md` (0.19, 2026-11-24: independent review of the research wing: sec 3-4 tracks are an objective with boundaries, not scripted steps and queries; sec 2 says what the research prefix buys and what bounds the damage; sec 5 treats a researcher's report as untrusted for instructions; web-tool facts re-read; 0.18, 2026-11-24: the configuration card, *When delegation pays*; 0.16, 2026-11-10: the orchestrator is Opus or Fable, *When to evaluate the working configuration*, the rebuilt sec 6 menu, sec 7 defaults by project type; 0.14 and 0.15, 2026-11-04, added the parallel-sessions channels, authority rules, *Who messages whom* and *Use cases* in sec 6).
 
 ## TL;DR
@@ -91,11 +91,11 @@ of vulnerabilities found outside the directories the agents were told to focus o
 
 ### When to evaluate the working configuration
 
-The **working configuration** is how this project gets its work done: which model runs the main session, whether the work stays in one session or uses subagents, parallel sessions or a workflow, which gate a change must pass, and whether the advisor is in play. [PROJECT - a field observation, not a measurement] A main session tends to keep work in one session by default, including the occasional task that a fresh reviewer, a parallel workstream or a stronger model at one decision would serve better. The vendor's finding points the other way where instructions push delegation (the damper below), so this subsection does not push it: it asks one question at fixed moments, and the default answer is one session.
+The **working configuration** is how this project gets its work done: which model runs the main session, whether the work stays in one session or uses subagents, parallel sessions or a workflow, and which gate a change must pass. [PROJECT - a field observation, not a measurement] A main session tends to keep work in one session by default, including the occasional task that a fresh reviewer, a parallel workstream or a stronger model at one decision would serve better. The vendor's finding points the other way where instructions push delegation (the damper below), so this subsection does not push it: it asks one question at fixed moments, and the default answer is one session.
 
-**The default and the threshold.** A new project starts with the default recorded in `docs/status.md`: one session on the main session's model at its default effort, mode DIRECT, no advisor. A task that a handful of tool calls settles and that is easy to undo gets no proposal and no questions: do it.
+**The default and the threshold.** A new project starts with the default recorded in `docs/status.md`: one session on the main session's model at its default effort, mode DIRECT. A task that a handful of tool calls settles and that is easy to undo gets no proposal and no questions: do it.
 
-**At kickoff, or when a task calls for more.** When a workstream is being scoped with the human and the default may not fit: propose a working configuration as the card in `docs/status.md` - the vehicle; the main session's model and effort; each worker's count, role, model, effort and scope; the gate; the advisor; what it costs against the alternative; and why. A checked-in role's pins are its line's default; an ad hoc worker gets model and effort named. Record the agreed card. "One session, no agents" is a valid configuration and gets a reason like any other.
+**At kickoff, or when a task calls for more.** When a workstream is being scoped with the human and the default may not fit: propose a working configuration as the card in `docs/status.md` - the vehicle; the main session's model and effort; each worker's count, role, model, effort and scope; the gate; what it costs against the alternative; and why. A checked-in role's pins are its line's default; an ad hoc worker gets model and effort named. Record the agreed card. "One session, no agents" is a valid configuration and gets a reason like any other.
 
 **Re-check on these events, and only these:**
 
@@ -584,7 +584,7 @@ A starting point for the kickoff proposal (sec 2), not a rule. The project's `CL
 |---|---|---|---|
 | **Build** (code, data pipeline, automation, dashboard or report, API) | one session on Opus for scoped changes; an executor plus fresh reviewers when a change is large; a parallel session for an independent workstream with its own branch | the three-role gate; Operator before and after anything that touches production; human-executes / agent-verifies on a live substrate | none |
 | **Research** (answer a question from sources) | one session scopes and synthesizes; `web-researcher` fan-out with non-overlapping questions; `extractor` for bulk reading; a workflow when sources run to dozens | the research synthesis gate (sec 5): the orchestrator re-checks the deciding claims itself; `adversarial-reviewer` on the written report | executor, operator |
-| **Advisory / decision** (weigh options, recommend a course) | one session, on Fable when the problem is open-ended; independent framings collected before they see each other (sec 1); the decision ledger as the working record | `adversarial-reviewer` on the recommendation, pointed at the plan's unverified assumptions; `domain-analyst` on the method behind any figure; an advisor consult where the project allows it and the main session is below Fable | executor, operator, usually fidelity-verifier |
+| **Advisory / decision** (weigh options, recommend a course) | one session, on Fable when the problem is open-ended; independent framings collected before they see each other (sec 1); the decision ledger as the working record | `adversarial-reviewer` on the recommendation, pointed at the plan's unverified assumptions; `domain-analyst` on the method behind any figure | executor, operator, usually fidelity-verifier |
 
 [PROJECT - a reading from field use, not a measurement] The failure each type is prone to differs, and the gate follows it: a build project ships a change that moves something nobody checked; a research project compiles well-tagged claims nobody verified; an advisory project converges early on the first framing and tells the stakeholder what they hoped to hear.
 

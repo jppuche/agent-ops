@@ -32,7 +32,7 @@ Do NOT invoke when: working on an existing project, asking about the method (use
 
 ## Inputs
 
-Collect before starting. If any required one is missing, prompt one by one (use AskUserQuestion if available).
+Collect before starting. If required ones are missing, ask for all of them in one message (use AskUserQuestion if available).
 
 | Input | Required | Default | Notes |
 |---|---|---|---|
@@ -152,5 +152,5 @@ Print: `dest`, files/folders created (with line counts), the project type and ti
 
 ## Calibration
 - **Idempotency**: safe to re-run only with explicit override; default aborts on non-empty.
-- **Speed**: full core flow < 30s (mostly IO); a domain layer adds its own time (e.g. `npm install`).
+- **Speed**: a domain layer adds its own time (e.g. `npm install`).
 - **Verification**: at the end, display created files with line counts for a sanity check, and confirm `CLAUDE.md` has no leftover placeholders.
