@@ -77,9 +77,9 @@ The markers advance only by merging, so nothing is lost by leaving one open; it 
   what a run would find, without changing anything.
 - **Undo a merge**: `git revert <commit>` on `main` and push. That also puts the markers back, so the
   next run finds the same changes again. The branch rules refuse a force-push to `main`.
-- **Environment**: the task's cloud environment needs `claude.dev` in its allowed domains, and
-  `claude.com` too unless a run shows the default allowlist already covers it (not confirmed on
-  2026-12-28; the default covers the other sources). Without it the run reports claude.dev as not read every week:
+- **Environment**: the task's cloud environment needs `claude.dev` in its allowed domains (the default
+  allowlist covers the other sources, `claude.com` and `www.anthropic.com` included: cloud environments
+  page, *Default allowed domains*, read raw 2026-12-22). Without it the run reports claude.dev as not read every week:
   that was the case in every cloud run from 2026-11-30 to 2026-12-21, so no claude.dev post reached
   the kit through this run in that time. The setting is at claude.ai/code: the environment selector,
   *Edit cloud environment*, *Network access*, *Additional allowed domains*. A source that is not
