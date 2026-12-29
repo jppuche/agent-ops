@@ -24,6 +24,7 @@ import unicodedata
 from pathlib import Path
 
 STATE = "maintenance/freshness/state.json"
+PLAYBOOK = "system/model-playbook.md"
 # The only paths a run may change and still merge by itself. Everything else is a HOLD.
 ALLOWED = [
     r"^system/[^/]+\.md$",
@@ -39,7 +40,7 @@ MODEL_RE = re.compile(r"\b(?:Opus|Sonnet|Haiku|Fable|Mythos) ?\d+(?:\.\d+)?")
 # Byte-exact data: every new one must exist in a fetched source or already in the kit.
 EXACT = [
     ("model id", re.compile(r"\bclaude-(?:opus|sonnet|haiku|fable|mythos)-[0-9a-z-]*[0-9a-z]")),
-    ("price", re.compile(r"\$\d[\d,]*(?:\.\d+)?")),
+    ("price", re.compile(r"\$\d+(?:,\d{3})*(?:\.\d+)?")),
     ("Claude Code version", re.compile(r"\b2\.\d+\.\d+\b")),
     ("model version", MODEL_RE),
     ("setting or variable", re.compile(r"\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)+\b")),
@@ -99,6 +100,35 @@ def main():
     corpus = "\n".join(p.read_text(encoding="utf-8", errors="replace")
                        for p in sorted(delta_dir.rglob("*")) if p.is_file()
                        and p.name != "state.next.json") if delta_dir.is_dir() else ""
+    # What the detector says about its own run: a lineup change is always a person's to review.
+    try:
+        delta = json.loads((delta_dir / "delta.json").read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        delta = {}
+    if not (isinstance(delta, dict) and isinstance(delta.get("changes"), list)
+            and isinstance(delta.get("failed"), list)):
+        delta = {}
+        fail.append(f"no readable delta.json under {args.delta}: the detector's report cannot be checked")
+    lineup = any(change.get("kind") == "lineup" for change in delta.get("changes", []))
+    if any(f.get("source") == "lineup" for f in delta.get("failed", [])):
+        hold.append("the detector's lineup check did not run: a person confirms the model ids")
+    # The lineup row itself, read from git and not from the detector's folder: a run cannot
+    # change the model ids of section 1 and merge on its own, whatever delta.json says.
+    try:
+        rows = [set(re.findall(r"`(claude-[a-z0-9-]+)`", next(
+                    (line for line in text.split("\n") if re.match(r"\|\s*API id\s*\|", line)), "")))
+                for text in (git("show", f"{args.base}:{PLAYBOOK}"),
+                             Path(PLAYBOOK).read_text(encoding="utf-8", errors="replace"))]
+        if rows[0] != rows[1]:
+            hold.append("the 'API id' row of the playbook's section 1 changed ("
+                        + ", ".join(sorted(rows[0] ^ rows[1])) + "): a person reviews a lineup change")
+    except (OSError, subprocess.CalledProcessError) as exc:
+        fail.append(f"{PLAYBOOK}: the 'API id' row could not be compared with {args.base} ({exc})")
+    for change in delta.get("changes", []):
+        if change.get("kind") == "lineup":
+            hold.append("the model lineup changed (" + ", ".join(change.get("new_ids", [])
+                        + change.get("dropped_ids", [])) + "): a person reviews section 1, "
+                        "the superseded rows and the new prompting block")
     if kit_added and not corpus:
         fail.append(f"no fetched sources under {args.delta}: provenance cannot be checked")
 
@@ -145,7 +175,14 @@ def main():
         except (ValueError, OSError) as exc:
             fail.append(f"{STATE}: unreadable ({exc})")
     elif paths:
-        fail.append(f"{STATE} is not in the diff: a run that integrates a change advances its markers")
+        # A run whose only finding is the lineup has no marker to advance: held, not failed.
+        try:
+            unmoved = lineup and json.loads((delta_dir / "state.next.json").read_text(
+                encoding="utf-8")) == json.loads(git("show", f"{args.base}:{STATE}"))
+        except (ValueError, OSError, subprocess.CalledProcessError):
+            unmoved = False
+        if not unmoved:
+            fail.append(f"{STATE} is not in the diff: a run that integrates a change advances its markers")
 
     verdict = "FAIL" if fail else "HOLD" if hold else "MERGE"
     print(f"VERDICT: {verdict}")

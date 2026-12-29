@@ -54,7 +54,22 @@ CITED_RE = re.compile(
 
 MAX_NEW_PAGES = 12  # new index pages fetched in full per run
 MAX_NEW_POSTS = 8  # new posts / announcements fetched in full per run
-MAX_FILE_CHARS = 60_000  # cap per delta file
+MAX_FILE_CHARS = 60_000  # size of one delta file; longer text continues in numbered parts
+
+# The lineup check: the model ids the vendor lists as current, against the ids in section 1 of
+# the playbook. When they differ, the pages section 1 is verified against are fetched whole.
+PLAYBOOK = ROOT / "system" / "model-playbook.md"
+DOCS = "https://platform.claude.com/docs/en"
+OVERVIEW_URL = f"{DOCS}/about-claude/models/overview.md"
+MODEL_ID_RE = re.compile(r"`(claude-[a-z]+(?:-\d+)+)`")
+LINEUP_PAGES = [
+    OVERVIEW_URL,
+    f"{DOCS}/about-claude/pricing.md",
+    f"{DOCS}/build-with-claude/effort.md",
+    f"{DOCS}/about-claude/model-deprecations.md",
+    f"{DOCS}/build-with-claude/preserved-thinking.md",
+    "https://code.claude.com/docs/en/model-config.md",
+]
 
 
 class SourceError(Exception):
@@ -90,13 +105,27 @@ def h(text, n=12):
 
 
 def slug(text):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:80] or "x"
+    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "x"
+    # Two long names must not share a file: a cut name carries a hash of the whole one.
+    return s if len(s) <= 80 else f"{s[:71]}-{h(s, 8)}"
 
 
-def clip(text):
-    if len(text) <= MAX_FILE_CHARS:
-        return text
-    return text[:MAX_FILE_CHARS] + f"\n\n[TRUNCATED by detect.py at {MAX_FILE_CHARS} characters]\n"
+def split_parts(text):
+    """Cut text into pieces of at most MAX_FILE_CHARS, at a line end where there is one.
+
+    Nothing is dropped: a run that reads every part has read the whole text.
+    """
+    parts = []
+    while len(text) > MAX_FILE_CHARS:
+        cut = text.rfind("\n", MAX_FILE_CHARS // 2, MAX_FILE_CHARS)
+        if cut < 0:
+            cut = text.rfind(" ", MAX_FILE_CHARS // 2, MAX_FILE_CHARS)
+        if cut < 0:
+            cut = MAX_FILE_CHARS - 1
+        parts.append(text[:cut + 1])
+        text = text[cut + 1:]
+    parts.append(text)
+    return parts
 
 
 def sections(text, pattern):
@@ -145,10 +174,10 @@ def diff_log(name, url, heading_re, old, write):
         if not fresh:
             new["marker"] = old["marker"]
             new["marker_hash"] = h(secs[idx][1])
-    path = write(f"{name}.md", "\n".join(parts))
+    files = write(f"{name}.md", "\n".join(parts))
     return new, {
         "source": name, "url": url, "kind": "log",
-        "new_entries": [s[0] for s in fresh], "marker_entry_edited": edited, "files": [path],
+        "new_entries": [s[0] for s in fresh], "marker_entry_edited": edited, "files": files,
     }
 
 
@@ -177,17 +206,23 @@ def diff_index(name, url, old, write):
     files, unread = [], []
     for page in added[:MAX_NEW_PAGES]:
         try:
-            files.append(write(f"new-pages/{slug(page.split('/docs/')[-1])}.md",
-                               f"Source: {page}\n\n{fetch_ok(page)}"))
+            files += write(f"new-pages/{slug(page.split('/docs/')[-1])}.md",
+                           f"Source: {page}\n\n{fetch_ok(page)}")
         except SourceError as exc:
             unread.append(f"{page} ({exc})")
+    # A new page past the cap, or one that failed to fetch, stays out of the state, so the next
+    # run sees it as new again.
+    carried = added[MAX_NEW_PAGES:]
+    unseen = set(carried) | {u.split(" (", 1)[0] for u in unread}
+    cur = {p: v for p, v in cur.items() if p not in unseen}
     return cur, {
         "source": f"index:{name}", "url": url, "kind": "index",
         "added": [{"url": p, "title": info[p][0], "description": info[p][1]} for p in added],
         "removed": removed,
         "retitled": [{"url": p, "title": info[p][0]} for p in retitled],
         "files": files,
-        "not_fetched": unread + added[MAX_NEW_PAGES:],
+        "not_fetched": unread,
+        "carried_over": carried,
     }
 
 
@@ -244,11 +279,11 @@ def diff_page(url, old, write):
     for key in changed + added:
         tag = "changed" if key in changed else "new section"
         parts += [f"## {key}  [{tag}]", "", bodies[key], ""]
-    path = write(f"pages/{slug(url.split('/docs/en/')[-1][:-3])}.md", "\n".join(parts))
+    files = write(f"pages/{slug(url.split('/docs/en/')[-1][:-3])}.md", "\n".join(parts))
     return cur, {
         "source": "page", "url": url, "kind": "page",
         "sections_changed": changed, "sections_added": added, "sections_removed": removed,
-        "files": [path],
+        "files": files,
     }
 
 
@@ -268,14 +303,18 @@ def diff_seen(name, url, current, old, write, fetch_new):
     files, unread = [], []
     for item in new[:MAX_NEW_POSTS]:
         try:
-            files.append(write(f"posts/{slug(item.split('//', 1)[-1])}.md", fetch_new(item)))
+            files += write(f"posts/{slug(item.split('//', 1)[-1])}.md", fetch_new(item))
         except SourceError as exc:
             unread.append(f"{item} ({exc})")
     # URLs that left the list stay in `seen`: a post that drops off an index is not news.
-    return sorted(set(old) | set(current)), {
+    # An item past the cap, or one that failed to fetch, is not marked as seen, so the next run
+    # fetches it.
+    carried = new[MAX_NEW_POSTS:]
+    unseen = set(carried) | {u.split(" (", 1)[0] for u in unread}
+    return sorted((set(old) | set(current)) - unseen), {
         "source": name, "url": url, "kind": "new-items",
         "new": [{"url": u, "title": current[u]} for u in new],
-        "files": files, "not_fetched": unread + new[MAX_NEW_POSTS:],
+        "files": files, "not_fetched": unread, "carried_over": carried,
     }
 
 
@@ -303,6 +342,63 @@ def read_sitemap():
     return cur, lambda u: f"Source: {u}\n(HTML reduced to text by detect.py)\n\n{html_text(fetch_ok(u))}"
 
 
+def plain(cell):
+    """A table cell without links, emphasis or marks, in lower case."""
+    cell = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell)
+    return re.sub(r"[^a-z0-9 ]", "", cell.lower()).strip()
+
+
+def table_ids(text, label):
+    """Model ids in the table row whose first cell is `label`. Every other cell must hold one."""
+    for line in text.split("\n"):
+        if not line.lstrip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells and plain(cells[0]) == plain(label):
+            ids = set()
+            for cell in cells[1:]:
+                found = MODEL_ID_RE.findall(cell)
+                if cell and not found:
+                    raise SourceError(f"a cell of the '{label}' row holds no model id: {cell[:60]!r}")
+                ids.update(found)
+            return ids
+    return set()
+
+
+def check_lineup(write):
+    """Compare the vendor's current model ids with section 1 of the playbook.
+
+    Derived from the kit itself, with no marker: the change stays reported until the playbook
+    names the new ids. On a difference, the pages section 1 rests on are written whole.
+    """
+    kit = table_ids(PLAYBOOK.read_text(encoding="utf-8", errors="replace"), "API id")
+    if not kit:
+        raise SourceError("no 'API id' row parsed in system/model-playbook.md section 1")
+    vendor = table_ids(fetch_ok(OVERVIEW_URL), "Claude API ID")
+    if not vendor:
+        raise SourceError("no 'Claude API ID' row parsed: the models overview layout changed")
+    new, dropped = sorted(vendor - kit), sorted(kit - vendor)
+    if not new and not dropped:
+        return None
+    pages = list(LINEUP_PAGES)
+    for model_id in new:
+        name = model_id[len("claude-"):]
+        pages += [f"{DOCS}/models/{name}/overview.md",
+                  f"{DOCS}/models/{name}/whats-new-{name}.md",
+                  f"{DOCS}/build-with-claude/prompt-engineering/prompting-claude-{name}.md"]
+    files, unread = [], []
+    for url in pages:
+        try:
+            files += write(f"lineup/{slug(url.split('/docs/en/')[-1][:-3])}.md",
+                           f"Source: {url}\n(whole page)\n\n{fetch_ok(url)}")
+        except SourceError as exc:
+            unread.append(f"{url} ({exc})")
+    return {
+        "source": "lineup", "url": OVERVIEW_URL, "kind": "lineup",
+        "new_ids": new, "dropped_ids": dropped, "files": files, "not_fetched": unread,
+    }
+
+
 # --- run -----------------------------------------------------------------------------------
 
 def run(state, out_dir):
@@ -310,10 +406,19 @@ def run(state, out_dir):
     baseline = out_dir is None
 
     def write(rel, text):
-        path = out_dir / "delta" / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(clip(text), encoding="utf-8", newline="\n")
-        return f"delta/{rel}"
+        """Write text under delta/, in numbered parts when it is long. Returns the paths."""
+        pieces = split_parts(text)
+        stem, _, ext = rel.rpartition(".")
+        paths = []
+        for i, piece in enumerate(pieces, 1):
+            name = rel if i == 1 else f"{stem}.part{i}.{ext}"
+            if len(pieces) > 1:
+                piece = f"[part {i} of {len(pieces)}: {rel}]\n\n{piece}"
+            path = out_dir / "delta" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(piece, encoding="utf-8", newline="\n")
+            paths.append(f"delta/{name}")
+        return paths
 
     nxt = {"schema": SCHEMA, "logs": {}, "indexes": {}, "pages": {}, "seen": {}}
     changes, failed, read = [], [], 0
@@ -353,6 +458,15 @@ def run(state, out_dir):
 
     step("claude.dev-posts", "seen", "claude.dev-posts", posts)
     step("anthropic.com-sitemap", "seen", "anthropic.com-sitemap", sitemap)
+
+    if not baseline:
+        try:
+            change = check_lineup(write)
+            read += 1
+            if change:
+                changes.append(change)
+        except SourceError as exc:
+            failed.append({"source": "lineup", "error": str(exc)})
     return nxt, changes, failed, read
 
 
@@ -394,6 +508,11 @@ def main():
         sys.exit(f"state schema {state.get('schema')} is not {SCHEMA}")
     out_dir.mkdir(parents=True, exist_ok=True)
     nxt, changes, failed, read = run(state, out_dir)
+    # A new page or post that could not be fetched is reported like an unread source.
+    for c in changes:
+        if c.get("not_fetched"):
+            failed.append({"source": c["source"], "error": f"{len(c['not_fetched'])} item(s) not fetched: "
+                           + "; ".join(c["not_fetched"])[:400]})
     # A page the kit stopped citing drops out of the state; a newly cited one is baselined.
     newly = sorted(set(nxt["pages"]) - set(state.get("pages", {})))
     (out_dir / "state.next.json").write_text(dump(nxt), encoding="utf-8", newline="\n")

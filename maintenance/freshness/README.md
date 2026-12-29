@@ -25,12 +25,24 @@ request may be merged by the run or waits for the maintainer.
 | `llms.txt` of code.claude.com and of platform.claude.com (API reference excluded) | a page added, removed or retitled |
 | Every code.claude.com / platform.claude.com doc page cited in `system/`, `agents/`, `skills/`, `docs-seed/` or `CLAUDE.md.template` | a section's hash changing, or the page returning 404 |
 | claude.dev posts (`llms.txt`), anthropic.com sitemap (`news/`, `claude/`, `features/`, one-segment pages) | a URL not seen before |
+| The model lineup | the ids in the *Claude API ID* row of the vendor's models overview differ from the ids in the *API id* row of the playbook's section 1 |
 
 The watch list of doc pages is derived from the kit's own citations: cite a page and it is watched,
 drop the citation and it is not. Not covered: anthropic.com/engineering and claude.com/blog (their
 indexes did not yield post links to a plain fetch on 2026-11-24, and the claude.com/blog index
 linked to claude.dev posts),
 and any page behind a login.
+
+Nothing fetched is cut. A source longer than 60,000 characters is written as numbered part files,
+and the run reads every part. Each run fetches at most 12 new doc pages and 8 new posts per source;
+the rest are not marked as seen, so the next run fetches them.
+
+**When the lineup changes**, the detector also writes whole, under `delta/lineup/`, the pages
+section 1 of the playbook is verified against (models overview, pricing, effort, deprecations,
+preserved thinking, Claude Code model configuration) and the overview, what's-new and prompting
+pages of each new model. The run drafts the lineup update from them (`RUN.md`, *A lineup change*)
+and the gate always holds it. The check has no marker: it compares the vendor's page with the
+playbook, so it keeps reporting until the playbook names the new ids.
 
 ## The gate
 
@@ -43,7 +55,8 @@ and any page behind a login.
 - **HOLD** (pull request left open for the maintainer): any file outside `system/*.md`,
   `CHANGELOG.md`, `UPGRADING.md`, `README.md`, `README.es.md` and `state.json`; a model version named
   outside the two version files; `last_verified` moved in the playbook; more than 200 kit lines
-  changed.
+  changed; a lineup change, a lineup check that did not run, or a change to the *API id* row of
+  the playbook's section 1 (read from git, not from the detector's report).
 - **MERGE**: everything else. The run squash-merges its own pull request.
 
 While a freshness pull request is open, later runs do not open another: they comment on it and stop.
@@ -62,7 +75,13 @@ The markers advance only by merging, so nothing is lost by leaving one open; it 
 - **Undo a merge**: `git revert <commit>` on `main` and push. That also puts the markers back, so the
   next run finds the same changes again. The branch rules refuse a force-push to `main`.
 - **Environment**: the task's cloud environment needs `claude.dev` in its allowed domains (the default
-  allowlist covers the other sources). Without it the run reports claude.dev as not read every week.
+  allowlist covers the other sources). Without it the run reports claude.dev as not read every week:
+  that was the case in every cloud run from 2026-11-30 to 2026-12-21, so no claude.dev post reached
+  the kit through this run in that time. The setting is at claude.ai/code: the environment selector,
+  *Edit cloud environment*, *Network access*, *Additional allowed domains*. A source that is not
+  read now also opens or updates the `kit freshness: source not read` issue on every run that reaches the detector (a run that finds an open
+  freshness pull request stops before it). A new page or post that fails to fetch counts as unread
+  and stays unseen, so the next run tries it again.
 - **No connectors** are attached to the task, and it gets no web tools: the detector is the only
   reader of the network.
 - **Notifications**: the session acts with the maintainer's GitHub identity, so GitHub sends no email
