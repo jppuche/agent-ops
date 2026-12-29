@@ -60,7 +60,7 @@ Rules:
 2. A production action needs [HUMAN]'s OK in the session that performs it. A forwarded OK does not count.
 3. Only `lead` asks [HUMAN]. Other sessions ask `lead`, except for a physical action that blocks them now ("press Save in <tool>").
 4. Disagreement between sessions: two rounds, then `lead` escalates. Two failures with the same cause: stop and escalate.
-5. Every kind of request has one named owner; for anything unassigned, the earliest written claim wins. A claim, or an owner's silence, expires after [N minutes / turns], and then anyone may take the request. (Vendor experiment, teams of eight Sonnet 5.5 agents: with an owner or a first-claim rule each request was done exactly once; with the owner silent, under 1% were done; with a claim that expired, another agent always finished it. *The political economy of multi-agent governance*, anthropic.com, 2026-12-09, read raw 2026-12-28.)
+5. Every kind of request has one named owner; for anything unassigned, the earliest written claim wins. A claim, or an owner's silence, expires after [N minutes / turns], and then anyone may take the request, after checking the owner's branch or status: slow is not silent. A production action is never taken over this way; it goes to [HUMAN]. (Vendor experiment, teams of eight Sonnet 5.5 agents: with an owner or a first-claim rule each request was done exactly once; with the owner silent, under 1% were done; with a claim that expired, another agent always finished it. *The political economy of multi-agent governance*, anthropic.com, 2026-12-09, read raw 2026-12-28.)
 6. If every session is waiting on [HUMAN], all stay idle. "Pause" from [HUMAN] stops every session.
 
 ## 4. Channels

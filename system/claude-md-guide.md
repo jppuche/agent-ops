@@ -9,7 +9,7 @@ when_to_use:
 when_not_to_use:
   - Day-to-day research (not relevant)
 last_verified: 2026-11-10
-verified_scope: the Emphasis and path-scoped-rules lines only; the compaction, on-demand loading and hard-rule lines were read 2026-12-28; the rest is from 2026-06-26
+verified_scope: 2026-11-10 covers the Emphasis and path-scoped-rules lines; every line dated 2026-12-28 was read that day (compaction, on-demand loading, hooks and hard rules, skills, output styles, the import cost, examples, gotchas, secrets, review after a model release); the rest is from 2026-06-26
 maintenance: living
 related_docs:
   - CLAUDE.md - the project's governing instructions (target doc)
@@ -20,7 +20,7 @@ freshness_check: Anthropic publishes Claude Code behavior updates - refresh when
 
 Guidelines for maintaining this project's CLAUDE.md. All claims tagged with verification level.
 
-**Last verified:** 2026-11-10 for the Emphasis and path-scoped-rules lines; the rest 2026-06-26 (frontmatter `verified_scope`)
+**Last verified:** 2026-12-28 for the lines that carry that date; 2026-11-10 for the Emphasis and path-scoped-rules lines; the rest 2026-06-26 (frontmatter `verified_scope`)
 
 ---
 

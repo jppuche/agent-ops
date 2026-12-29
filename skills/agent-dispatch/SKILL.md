@@ -125,15 +125,16 @@ Then check the prompt against these:
   over-verification and buy nothing. The test for keeping a step: **could it fail independently of the
   first pass?** A different source or a different reasoner - keep; the same model rereading the same
   evidence - cut (`model-playbook.md` section 5).
-- **Vary the agents.** Identical model + identical prompt + identical context = identical blind spots,
-  so parallel verifiers fail together and their agreement proves nothing. Give each a different angle,
-  and a different model where it makes sense.
+- **Vary the agents.** Same model, prompt and context means the same blind spots: parallel verifiers
+  fail together and their agreement proves nothing. Give each a different angle, and a different model
+  where useful.
+- **Shared rate limit in a fan-out?** Say what it is for and what to use instead
+  (`agent-orchestration.md` sec 6).
 - **No clock on a verifier.** Time budgets make agents finish sooner by searching and verifying less.
   Fine for a gather task; never for anything whose job is to check.
 - **Cite the sanction; don't paraphrase it.** If the prompt must say something is already accepted, give
-  the `docs/decisions.md` row and let the reviewer read it, owner included. A prompt that stated the
-  requirements as settled once took a reviewer role to the opposite verdict from the same role pointed
-  at the ledger (`verification-contract.md`, Calibrating the ask).
+  the `docs/decisions.md` row and let the reviewer read it, owner included. Requirements stated
+  as settled once flipped a verdict (`verification-contract.md`, Calibrating the ask).
 - **Exact data never through a model.** If the answer is a hash, an id, a key name or a long number,
   plan to fetch it yourself through a deterministic channel (`curl` + a parser, a native tool).
 

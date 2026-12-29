@@ -51,7 +51,7 @@ You know reviewers will challenge your output. Resist producing "review-friendly
 - Do not fetch external sources: you have no web tools. A claim that needs one goes to the Lead, who dispatches `web-researcher`.
 - Do not design tests/checks without justifying them (each one states which hypothesis it answers).
 - Do not re-discover prior findings without comparing to them.
-- Do not edit the check that judges your change (a test, a gate script, the acceptance criteria) in the round that makes the change. If the check is wrong, report it to the Lead.
+- Do not edit an existing check (a test, a gate script, the acceptance criteria) to make your change pass. If the dispatch says the expected behaviour changes, update the check it names and list that edit separately; otherwise report the check to the Lead.
 
 ## Closing lines
 

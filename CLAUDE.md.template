@@ -99,7 +99,7 @@ Edit these lines to fit where the project runs. An option this block rules out s
 - `cerebrate` - intelligent reflection at block/session close. Mini-Cerebrate mid-work if >5 findings pile up
 - `agent-dispatch` - the 60-second procedure before any delegation (delegate at all? rigor, vehicle, model + effort, prompt, receive). Ready-made roles in `.claude/agents/`, invoked by name; web research always via `web-researcher`
 - `cerbero` - security evaluation of any third-party MCP/skill BEFORE installing. Tooling evaluation is global, not per-project
-- Before installing ANY third-party MCP/skill: route it through `cerbero` first. A plugin, a mod or a third-party subagent definition gets the same review, part by part, and so do a cloned repo's `CLAUDE.md`, `.claude/` and `.mcp.json` before you open it in Claude Code: all of them load, or run, as soon as they are there
+- Before installing ANY third-party MCP/skill: route it through `cerbero` first. It has no procedure yet for a plugin, a mod, a third-party subagent definition, or a cloned repo's `CLAUDE.md`, `.claude/` and `.mcp.json`: read each part by hand before you install it or trust the folder, and report it as a hand review, never as "reviewed by cerbero". Once you trust a folder, or run `claude -p` in it, its hooks and settings can run commands
 
 ## Cerebrate config
 

@@ -148,7 +148,7 @@ Print: `dest`, files/folders created (with line counts), the project type and ti
 - **Hardcode CLAUDE.md content in the skill**: violates DRY; extract from the template file so they stay in sync.
 - **Run as a Bash script outside Claude Code**: loses the confirmation gate before destructive ops.
 - **Always run git init**: optional flag.
-- **Bundle the skills into the project**: skills install at user level (`~/.claude/skills/`), not per-project. The cost to state when the user plans cloud sessions: user-level skills do not travel there (`system/agent-orchestration.md` sec 6, *Where the kit does not arrive whole*).
+- **Bundle the skills into the project**: skills install at user level (`~/.claude/skills/`), not per-project. The cost to state when the user plans cloud sessions: user-level skills do not travel there unless they are enabled on the user's claude.ai account, and the kit's hooks do not start there (`system/agent-orchestration.md` sec 6, *Where the kit does not arrive whole*).
 
 ## Calibration
 - **Idempotency**: safe to re-run only with explicit override; default aborts on non-empty.

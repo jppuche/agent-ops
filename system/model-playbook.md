@@ -211,11 +211,12 @@ It skipped a file, did not run the tests or stopped partway: raise effort. It ha
 tried and was still wrong: change model. The vendor's failure breakdown on Terminal-Bench 3.0 points the
 same way: more effort tended to reduce missed edge cases and did not fix a wrong approach.
 
-**Before any of the three, audit the prompt and the context** [DOCS, *What a task costs on Opus 5.5*,
-claude.dev, 2026-09-25, read raw 2026-12-28; one vendor benchmark of 44 support tickets, "an example rather than a
-number to expect"]. Removing ritual steps and instructions that contradicted each other cut cost by a
-further 9% after the move to a newer model at low effort. A model change does not repair a
-contradictory prompt.
+**Before any of the three, audit the prompt and the context** [PROJECT: the order is the kit's inference,
+and so is the reason, that a model change does not repair a contradictory prompt]. What the vendor
+measured is the audit alone [DOCS, *What a task costs on Opus 5.5*, claude.dev, 2026-09-25, read raw
+2026-12-28; one benchmark of 44 support tickets, "an example rather than a number to expect"]: removing
+ritual steps and instructions that contradicted each other cut cost by a further 9% after the move to a
+newer model at low effort.
 
 **What delegation buys, per model pair** [DOCS: *Optimizing for cost and intelligence*, sec *Orchestrator
 strategy*, read raw 2026-11-24; Anthropic-internal benchmarks, directional]. Delegation came out ahead
