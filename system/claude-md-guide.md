@@ -56,7 +56,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 - **Emphasis: don't.** The vendor reversed this advice [DOCS, best-practices page, *What you can stop doing*, read 2026-11-10]: *"Older models sometimes needed the emphasis. Current ones follow a plainly worded line, and piling on emphasis mostly makes Claude over-apply the rule. If it's a rule that can't bend, turn it into a hook or a deny rule. If the line is getting lost in a long file, the file needs to be shorter."* (An earlier version of this guide quoted the old recommendation to add "IMPORTANT" or "YOU MUST".)
 - **An absolute rule carries its scope, its reason and its exception in the same sentence**, or it becomes a hook. Current frontier models apply "never" and "always" as written, and cautious lines pile up across instruction files, notes and memory until routine work is held back (`system/model-playbook.md` sec 4, the block on the current Fable model). When you add a caution, say when it stops applying; when its reason is gone, delete it. Nobody does this unprompted: in 50,000 sampled Claude Code sessions with subagents, Claude added a rule in more than 1 in 5 and deleted one in about 1 in 100 (*The political economy of multi-agent governance*, anthropic.com, 2026-12-09, read raw 2026-12-28). In the same post's simulation, rules that lapsed unless renewed piled up less, with only mixed evidence that the work went better. So give a rule added for one incident a review date, and let it go if nobody can say what it still prevents.
 - **Consistency**: "if two rules contradict each other, Claude may pick one arbitrarily" [DOCS]
-- **Examples > rule lists**: "For an LLM, examples are the 'pictures' worth a thousand words" [FETCHED: Anthropic Engineering]
+- **Examples > rule lists**: "For an LLM, examples are the 'pictures' worth a thousand words" [FETCHED: Anthropic Engineering]. Not for tool use on current models: examples of how to call a tool narrow what they try, so describe the tool instead (*The new rules of context engineering for Claude 5 generation models*, claude.dev, 2026-07-24, read raw 2026-12-28). An example of the output you want still helps
 - **Right altitude**: "specific enough to guide behavior effectively, yet flexible enough to provide strong heuristics" [FETCHED: Anthropic Engineering]
 
 ## What to Include [DOCS]
@@ -67,7 +67,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 - Repository etiquette (branch naming, PR conventions)
 - Architectural decisions specific to your project
 - Developer environment quirks (required env vars)
-- Common gotchas or non-obvious behaviors
+- Common gotchas or non-obvious behaviors. The vendor now says to spend most of the file's tokens here (same 2026-07-24 post); the template keeps a *Gotchas* section for them
 
 ## What NOT to Include [DOCS]
 
@@ -78,6 +78,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 - Long explanations or tutorials
 - File-by-file descriptions of the codebase
 - Self-evident practices like "write clean code"
+- Secrets, or details of an unfixed vulnerability: the file is committed and loaded into every session, so write it as if it could be published (*Using CLAUDE.md files*, claude.com, 2025-11-25, read raw 2026-12-28)
 
 ## Hooks vs Rules [DOCS]
 
@@ -92,6 +93,17 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 - "For domain knowledge or workflows that are only relevant sometimes, use **skills** instead"
 - Skills load on-demand, rules load always. Budget accordingly
 - **After compaction** Claude Code re-attaches each invoked skill, keeping only its first 5,000 tokens, within 25,000 tokens for all of them, newest first: older skills can drop out entirely (skills page, read raw 2026-12-28). Invoke the skill again to restore it
+- **An output style is not a place for project rules.** On the full system prompt a custom style leaves out Claude Code's built-in engineering instructions unless it sets `keep-coding-instructions: true` (output styles page, read raw 2026-12-28)
+
+### Writing a skill
+
+[Vendor practice: *Lessons from building Claude Code: how we use skills*, claude.dev, 2026-06-03; *Improving skill-creator*, claude.com, 2026-03-03; read raw 2026-12-28]
+
+- **The description is the trigger condition, not a summary**: it is all Claude sees when it decides whether to load the skill. Say when to use it, in the words a request would use
+- **Keep a Gotchas section** and add to it each time the skill fails: the vendor calls it the most useful content in a skill
+- **Goal, constraints and the facts Claude lacks, not a script**: a skill is reused in situations its author did not foresee. Fixed steps stay where the order itself matters
+- **What matters most goes first, and the whole under 5,000 tokens**: the rest is lost at compaction (above)
+- **Test the trigger both ways**: prompts that should load it, and near misses that should not. Rewriting descriptions against such prompts improved triggering on 5 of 6 public vendor skills (method not published)
 
 ## Verification > Instructions [DOCS]
 
@@ -105,6 +117,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 - "Claude is eerily good at writing rules for itself" - after correction, ask Claude to add the rule
 - "The whole team contributes multiple times per week"
 - Failure-driven: start minimal, add rules only for observed failures [FETCHED: Anthropic Engineering]
+- **Re-read every instruction file after a major model release**: a rule that kept an older model on track can hold a newer one back (*How Claude Code works in large codebases*, claude.com, 2026-05-14, read raw 2026-12-28). `/doctor prompt-audit` proposes the edits; a rule a measurement backs stays
 
 ## Common Failure Patterns [DOCS]
 

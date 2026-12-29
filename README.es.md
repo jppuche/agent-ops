@@ -225,11 +225,11 @@ Los modelos y Claude Code cambian cada pocas semanas, así que el método lleva 
 
 Las skills a nivel usuario se cargan en **todas** las sesiones de Claude Code de esa máquina, no solo en los proyectos del kit. Claude puede arrancar `agent-dispatch`, `cerebrate` e `init-project` por su cuenta cuando una tarea calza. `init-project` y `cerebrate` muestran su plan y esperan tu respuesta antes de escribir, pero esa espera es una instrucción al modelo, no un prompt de permisos: en modo auto o bypass es el único freno.
 
-**En cada proyecto (`/init-project`).** Solo escribe dentro de la carpeta que le indicas. Instala `.claude/settings.json` con siete handlers de hooks sobre cuatro scripts de `system/scripts/`, cada uno corrido como `powershell -NoProfile -ExecutionPolicy Bypass -File <script>`. Se disparan al abrir sesión, antes de un `git commit` y alrededor de cada subagente; ninguno usa la red ni borra nada.
+**En cada proyecto (`/init-project`).** Solo escribe dentro de la carpeta que le indicas. Instala `.claude/settings.json` con nueve handlers de hooks sobre cinco scripts de `system/scripts/`, cada uno corrido como `powershell -NoProfile -ExecutionPolicy Bypass -File <script>`. Se disparan al abrir sesión, antes de un `git commit`, alrededor de cada subagente y en cada llamada a una skill; ninguno usa la red ni borra nada.
 
 Los logs van a `outputs/fanouts/`:
 - `_dispatched-prompts.jsonl` guarda cada prompt de subagente tal cual y está en el gitignore;
-- los logs de uso y de líneas de cierre guardan ids y conteos de tokens.
+- los logs de uso de subagentes, de uso de skills y de líneas de cierre guardan nombres, ids y conteos de tokens.
 
 El hook de uso lee los transcripts de subagentes en `~/.claude/projects/`, solo lectura.
 
@@ -275,6 +275,7 @@ Los tres primeros forman el mínimo de un gate de validación completo. Cada rol
 - **Captura de prompts**: cada prompt de subagente despachado, con su modelo y effort, va a un log de auditoría.
 - **Log de uso**: los tokens por request de cada subagente que termina, para comparar lo que de verdad cuesta un rol.
 - **Líneas de cierre**: un rol del kit cuyo reporte no trae sus líneas de cierre se devuelve a trabajar, como mucho dos veces.
+- **Log de uso de skills**: registra qué skill corrió y si la arrancó Claude o tú, para ver si las sesiones usan las skills del kit por su cuenta. No guarda los argumentos.
 - **Límite de escritura** (un setting, no un hook): `permissions.blockWritesOutsideWorkingDirectories` hace que Claude Code (v2.1.314 o superior) rechace ediciones de archivos fuera de los directorios de trabajo del proyecto. No cubre comandos de shell. También quita `EnterWorktree` y `ExitWorktree`, así que una sesión no puede moverse sola a un git worktree: arráncala con `claude --worktree`, o revisa el [README de los scripts](system/scripts/README.md) para las otras salidas.
 
 </details>

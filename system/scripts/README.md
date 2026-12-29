@@ -23,6 +23,7 @@ It also echoes the `status.md` "Active work" section at session start, so a drif
 - **PreToolUse** on `Agent`/`Task` -> `capture-agent-prompt.ps1`: appends every dispatched subagent prompt, with the call's `model`, `effort` and `run_in_background` (null when the call did not pass them), to `outputs/fanouts/_dispatched-prompts.jsonl` (the audit trail behind the prompt -> output -> work triad). Non-blocking.
 - **SubagentStop** (all agent types, `async: true`) -> `log-subagent-usage.ps1`: see below. Never blocks.
 - **PreToolUse** on `SubagentHandback` + **SubagentStop** on the kit roles -> `check-closing-lines.ps1`: see below.
+- **PreToolUse** on `Skill` + **UserPromptExpansion** -> `log-skill-usage.ps1`: see below. Never blocks.
 
 **Start the session in the project root.** Claude Code reads `.claude/settings.json` from the session's primary working directory, not from the repository root: in a session started in a subfolder none of these hooks run, nor the permission rules, and nothing says so (settings page, read raw 2026-12-28).
 
@@ -58,6 +59,15 @@ Prices a role in tokens per bucket, which a total cannot do (output costs severa
 One JSON line per request goes to `outputs/fanouts/_subagent-usage.jsonl`: `ts, session_id, agent_id, agent_type, request_id, model, effort, input, output, cache_read, cache_creation, cache_creation_5m, cache_creation_1h, prompt_tokens, over_100k, stop_reason, internal`. `prompt_tokens` = input + cache read + cache write (what a prompt-length price tier counts); `over_100k` is informative. `internal` marks agents Claude Code runs for its own features (empty `agent_type`, or no `.meta.json` sidecar beside the transcript). Dollars are derived at analysis time, not logged.
 
 A per-agent index of logged request ids (in the session scratchpad when the hook input names one, else `outputs/fanouts/_state/<session_id>/`) makes a resumed agent's second stop add only the new requests. Errors go to `_subagent-usage.errors.log`; the script always exits 0. A transcript still missing after the wait is logged as an error only for a kit role; for any other agent type, or an empty one (Claude Code's internal agents often write none), the script exits quietly, so the errors log holds only what needs a look.
+
+## Skill usage log (`log-skill-usage.ps1`)
+
+Answers a question no document can: do the project's sessions start `agent-dispatch` and the other skills on their own, or only when someone types the name? One JSON line per invocation goes to `outputs/fanouts/_skill-usage.jsonl`: `ts, session_id, skill, trigger, source, agent_id, agent_type`. `trigger` is `model` when Claude called the skill and `user` when it was typed as `/name`; the two paths fire different events, hence the two handlers (hooks reference, read raw 2026-12-28).
+
+- **What it misses**: a skill preloaded through a subagent's `skills:` field, a `SKILL.md` opened as a file, and any session where the hooks do not run (see above). It counts what fired, never what should have fired: read it next to the prompts of the sessions with no line.
+- **It is not `async`.** Tested live on 2026-12-28 (Claude Code 2.1.355, two runs each): the async version wrote nothing, the synchronous one wrote every line. It adds about 0.7 seconds per skill call. `onFailure` is `continue`, so a missing or failing script never stops a skill (tested with the script absent).
+
+Per skill and trigger, in PowerShell: `Get-Content outputs/fanouts/_skill-usage.jsonl | ConvertFrom-Json | Group-Object skill, trigger -NoElement`
 
 ## Closing-line gate (`check-closing-lines.ps1`)
 
@@ -114,6 +124,7 @@ No network, nothing destructive. What each script writes:
 - `check-docs.ps1`: reads docs + `git log`; the only write is `last_verified` dates under `-Mode fix`.
 - `capture-agent-prompt.ps1`: appends to `outputs/fanouts/_dispatched-prompts.jsonl`. The log holds every dispatched prompt verbatim - treat it like the prompts themselves. It is gitignored by default (the kit's `.gitignore`, copied into each instance), so it stays on the machine; commit a reviewed excerpt if an audit needs one.
 - `log-subagent-usage.ps1`: reads subagent transcripts under `~/.claude/projects/` (read-only, shared access); appends to `outputs/fanouts/_subagent-usage.jsonl` and `_subagent-usage.errors.log`; writes small index files in the session scratchpad or `outputs/fanouts/_state/`. Token counts and ids only, no message text.
+- `log-skill-usage.ps1`: appends to `outputs/fanouts/_skill-usage.jsonl`. Skill name, trigger and ids only: the skill's arguments and the prompt text are not logged.
 - `extract-handbacks.ps1` (by hand only): reads subagent transcripts under `~/.claude/projects/` (read-only); writes redacted copies of prompts and hand-backs under `outputs/fanouts/_handbacks/` (gitignored).
 - `check-closing-lines.ps1`: appends to `outputs/fanouts/_closing-lines.log` and `_closing-lines.errors.log`; writes marker and counter files in the session scratchpad or `outputs/fanouts/_state/`.
 

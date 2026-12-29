@@ -504,6 +504,16 @@ Every turn re-reads the whole conversation, cheaply while the prompt cache is wa
 - **Start a `/loop` from a fresh session**: each firing is a full turn that carries the conversation it was started in.
 - **Rewind instead of correcting on top of a failed attempt**: go back to just after the useful reads and re-prompt with what the attempt taught. The dead end leaves the context.
 
+### Where the kit does not arrive whole
+
+Three places where a session looks like the project and runs without part of the kit [DOCS, read raw 2026-12-28: https://code.claude.com/docs/en/cloud-environments, https://code.claude.com/docs/en/claude-projects, https://code.claude.com/docs/en/settings]:
+
+- **A cloud session has no user-level files**: the kit's skills in `~/.claude/skills/` are absent. What is committed under the repository's `.claude/` travels, the roles included.
+- **A cloud thread of a Project runs no hooks**, permission rules or `env` from `.claude/settings.json`.
+- **A session started in a subfolder loads no project settings**: no hooks, no permission rules.
+
+In any of the three, do by hand what the missing piece did: run `check-docs.ps1 -Mode gate` (or its checks) before a commit, and read `system/agent-orchestration.md` sec 2 where `agent-dispatch` is missing.
+
 ### Selector heuristic
 
 Answer in order and stop at the first that settles it:

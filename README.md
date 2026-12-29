@@ -223,11 +223,11 @@ The models and Claude Code change every few weeks, so the method carries dates a
 
 Skills at user level load in **every** Claude Code session on this machine, not only in kit projects. Claude can start `agent-dispatch`, `cerebrate` and `init-project` by itself when a task matches. `init-project` and `cerebrate` show their plan and wait for your answer before writing, but that wait is an instruction to the model, not a permission prompt: in auto or bypass permission mode it is the only stop.
 
-**In each project (`/init-project`).** It writes only inside the folder you name. It installs `.claude/settings.json` with seven hook handlers over four scripts in `system/scripts/`, each run as `powershell -NoProfile -ExecutionPolicy Bypass -File <script>`. They fire at session start, before `git commit`, and around each subagent; none uses the network or deletes anything.
+**In each project (`/init-project`).** It writes only inside the folder you name. It installs `.claude/settings.json` with nine hook handlers over five scripts in `system/scripts/`, each run as `powershell -NoProfile -ExecutionPolicy Bypass -File <script>`. They fire at session start, before `git commit`, around each subagent and on each skill call; none uses the network or deletes anything.
 
 Logs go to `outputs/fanouts/`:
 - `_dispatched-prompts.jsonl` holds every subagent prompt verbatim and is gitignored;
-- the usage and closing-line logs hold ids and token counts.
+- the subagent-usage, skill-usage and closing-line logs hold names, ids and token counts.
 
 The usage hook reads subagent transcripts under `~/.claude/projects/`, read-only.
 
@@ -273,6 +273,7 @@ The first three form the minimum of a full validation gate. Every role ends with
 - **Prompt capture**: every dispatched subagent prompt, with its model and effort, goes to an audit log.
 - **Usage log**: per-request tokens of each finished subagent, for comparing what a role really costs.
 - **Closing lines**: a kit role whose report lacks its closing lines is sent back, at most twice.
+- **Skill usage log**: records which skill ran and whether Claude or you started it, so you can see if sessions pick the kit's skills on their own. Arguments are not logged.
 - **Write boundary** (a setting, not a hook): `permissions.blockWritesOutsideWorkingDirectories` makes Claude Code (v2.1.314 or later) refuse file edits outside the project's working directories. It does not cover shell commands. It also removes `EnterWorktree` and `ExitWorktree`, so a session cannot move itself into a git worktree: start one with `claude --worktree`, or see the [scripts README](system/scripts/README.md) for the other ways out.
 
 </details>

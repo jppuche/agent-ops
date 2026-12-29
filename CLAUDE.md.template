@@ -21,7 +21,7 @@ system/                            agnostic methodology - does NOT change per pr
   claude-md-guide.md               how to maintain this CLAUDE.md
   templates/research-template.md   output schema + Research Prompt Prefix for fan-outs
   templates/parallel-sessions-protocol.md  protocol for sessions that coordinate (instantiate when used)
-  scripts/                         hooks: doc health, prompt capture, subagent usage log, closing-line gate
+  scripts/                         hooks: doc health, prompt capture, usage logs, closing-line gate
 .claude/agents/                    checked-in roles, model + effort pinned: fidelity-verifier, domain-analyst,
                                    adversarial-reviewer (the 3 gate roles), web-researcher, extractor (bulk
                                    extract / list); a build-tier project also has executor and operator
@@ -65,6 +65,10 @@ docs/                              living governance - edited as you work
 - **Search the codebase before creating anything new.** Review applicable skills before a task
 - **Hooks enforce, docs advise**: a behavior that MUST happen every time (gate a commit, carry the research prefix) is a hook, not another paragraph; to forbid a tool or a path, use a deny rule. Knowing a rule is not doing it under pressure
 - **Start every session in this folder** (the project root): from a subfolder, the hooks and permission rules in `.claude/settings.json` do not load
+
+## Gotchas
+
+Traps that reading the code or the folders would not reveal: one line each, what goes wrong and what to do instead. Add one when Claude trips on it; delete it when the cause is gone. None recorded yet.
 
 ## Working configuration
 
@@ -113,7 +117,7 @@ The `cerebrate` skill (close of a significant block/session) reads these:
 - Commits: `type(scope): description`, English, ISO dates (e.g. `feat(sales): add follow-up template`)
 - **Docs and commits in English** (agentic-first - agents read these). Stakeholder-facing comms stay in the stakeholder's language
 - Markdown: kebab-case filenames (`follow-up-template.md`). One concept = one doc
-- **Audit this CLAUDE.md after each significant change**: target <200 lines. If it grows past that, move detail into `system/` or a domain doc
+- **Audit this CLAUDE.md after each significant change and each major model release** (a rule written for an older model can hold back a newer one): target <200 lines. If it grows past that, move detail into `system/` or a domain doc
 
 ## Security
 
