@@ -116,6 +116,14 @@ in section 1 changed. Not read whole: the settings reference (only `permissions`
 Their markers in `maintenance/freshness/state.json` were put back to the previous run's values, so
 the next run reports their changes again.
 
+**Blog read 2026-12-23, applied 2026-12-28** (maintainer sessions). 105 vendor posts downloaded raw and 101
+read whole: 25 from claude.dev/blog, the rest from anthropic.com/research and claude.com/resources. 18 of
+the claude.dev posts had been marked as seen by the weekly run without being read. The 62 posts cited by
+the accepted changes were downloaded again on 2026-12-28 and every cited line was still there. Blog posts
+are vendor practice and vendor benchmarks: nothing here re-verified section 1, so the playbook's
+`last_verified` does not move. Vendor figures added to the kit in this pass: the two Opus 5.6 against
+Fable 5.2 game results (section 2) and the low-then-high price (section 7). The kit measured neither.
+
 ## Staffing measurements
 
 **The fixtures, prompts and scorers behind these tables are not published in this repository.** What
