@@ -190,7 +190,9 @@ decision that this entry does not take** [PROJECT, unmeasured]: the kit has comp
 you build with?*, claude.dev, 2026-11-09]:
 
 1. **Give it a way to check its own work**: a test, a build, a script that calls the endpoint. This is a
-   tool that can fail, not a "verify your work" line (section 5 cuts those).
+   tool that can fail, not a "verify your work" line (section 5 cuts those). Running the product end to
+   end matters more than its unit tests (vendor practice, *How the Claude Code team thinks about
+   verification*, claude.dev, 2026-11-16, read raw 2026-12-28).
 2. **Raise effort one level.**
 3. **Move to the next model up, starting at a lower effort** than the smaller model was on. Past `high`,
    one more effort level can cost as much as the bigger model: compare both on your own task.
@@ -516,7 +518,9 @@ because the Opus 5.6 page builds on it:
 - Anthropic, verbatim: *"Existing Claude Opus 5 prompts should perform well without changes, and the
   patterns in Prompting Claude Opus 5 remain a reasonable starting point."* The 5.5 page does not revisit
   over-verification, over-delegation or severity-capped reviews. **Sections 5 and 6 therefore stand as
-  the vendor's stated baseline for 5.5 - not as behaviour anyone has re-measured on 5.5.**
+  the vendor's stated baseline for 5.5.** Since 2026-12-08 over-verification and mandated delegation
+  have a vendor figure on Opus 5.5, from one small benchmark (section 5, *What the boilerplate costs*;
+  `agent-orchestration.md` sec 2); severity-capped reviews still have none.
 - Stronger code review: more bugs caught than Opus 5, fewer false alarms. Much more accurate on charts,
   diagrams and screenshots, even at its lowest effort.
 - **It ends turns with a text report on long multipart tasks.** Anthropic warns that an unattended loop

@@ -43,6 +43,10 @@ By default a hook that fails lets the action through. Tested 2026-12-28 in throw
 
 The last row is why the kit ships the field unset: with `"block"`, every commit Claude makes on a machine without Windows PowerShell (a Linux cloud session, a teammate on macOS) is refused until someone edits the settings. A project that runs only on Windows can add `"onFailure": "block"` to the two `git commit` handlers (Claude Code v2.1.295 or later) and close the gap. Without Git Bash the default differs: there a failed `PreToolUse` hook with the field unset can block (hooks reference, read raw 2026-12-28; not tested).
 
+## A new gate starts in observe mode
+
+Before a hook of your own blocks anything, let it log what it would have blocked and exit 0. Read the log after a week of normal work, fix the false positives, then switch it to exit 2. Nobody reading the log means the gate is not ready to block (`system/verification-contract.md`, *Calibrating the ask*).
+
 ## Pull-request watches (`/ship`, `/steward`)
 
 A watch does not start where a project's hook could approve commands, for example a `PreToolUse` or `PermissionRequest` hook on shell commands in `.claude/settings.json`; in the desktop app and VS Code, `/ship` can also skip the commit and push (ship-command pages, read raw 2026-12-28). The kit installs such a hook, the commit gate. Whether its `if` filter on `git commit` is narrow enough to let a watch start is **not tested**: it needs a real pull request. If a watch refuses, Claude's message names the file and what to change.

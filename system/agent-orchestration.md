@@ -562,7 +562,7 @@ R5  Operator post-flight
 
 - **Reviewers MUST be fresh per round** (anti-anchoring: a reviewer who saw round N-1 defends its prior position instead of re-evaluating). Executor is the only persistent role: as a subagent, resume it with `SendMessage` for fix rounds rather than spawning a new one.
 - **Lead (orchestrator) consolidates and decides**: the team debates, the lead integrates and applies corrections in a SEPARATE step. Never let a reviewer edit the artifact directly.
-- **Halt**: iterate while criticals remain, **max 3 review rounds**; if criticals persist, escalate to the human - and ask whether the approach, not the patch, is wrong. Rounds after the first review the delta, not the whole artifact (`system/verification-contract.md`, *Re-review that converges*). Resolve medium/low before advancing. `convergence != evidence`: N agents agreeing does not make a claim true without ground-truth.
+- **Halt**: iterate while criticals remain, **max 3 review rounds**; if criticals persist, escalate to the human - and ask whether the approach, not the patch, is wrong. Rounds after the first review the delta, not the whole artifact (`system/verification-contract.md`, *Re-review that converges*), and an approval lapses when the artifact changes in intent or shape (same doc, *When a verdict expires*). Resolve medium/low before advancing. `convergence != evidence`: N agents agreeing does not make a claim true without ground-truth.
 
 ### Human-executes / agent-verifies (agent read-only on the substrate)
 
