@@ -62,7 +62,7 @@ A per-agent index of logged request ids (in the session scratchpad when the hook
 
 ## Skill usage log (`log-skill-usage.ps1`)
 
-Answers a question no document can: do the project's sessions start `agent-dispatch` and the other skills on their own, or only when someone types the name? One JSON line per invocation goes to `outputs/fanouts/_skill-usage.jsonl`: `ts, session_id, skill, trigger, source, agent_id, agent_type`. `trigger` is `model` when Claude called the skill and `user` when it was typed as `/name`; the two paths fire different events, hence the two handlers (hooks reference, read raw 2026-12-28).
+Answers a question no document can: do the project's sessions start `agent-dispatch` and the other skills on their own, or only when someone types the name? One JSON line per invocation goes to `outputs/fanouts/_skill-usage.jsonl`: `ts, session_id, skill, trigger, source, agent_id, agent_type`. `trigger` is `model` when Claude called the skill and `user` when it was typed as `/name` (a custom command typed that way is logged too; `source` says where it came from); the two paths fire different events, hence the two handlers (hooks reference, read raw 2026-12-28).
 
 - **What it misses**: a skill preloaded through a subagent's `skills:` field, a `SKILL.md` opened as a file, and any session where the hooks do not run (see above). It counts what fired, never what should have fired: read it next to the prompts of the sessions with no line.
 - **It is not `async`.** Tested live on 2026-12-28 (Claude Code 2.1.355, two runs each): the async version wrote nothing, the synchronous one wrote every line. It adds about 0.7 seconds per skill call. `onFailure` is `continue`, so a missing or failing script never stops a skill (tested with the script absent).

@@ -26,8 +26,7 @@ assumptions:
 # Agent Orchestration v0.20
 
 **Last updated:** 2026-12-28 | **Version:** 0.20 (built on 0.19; vendor blog read: raw evidence instead of conclusions between agents, a rule for shared limits, eight more unattended-run rules, *What a long session costs*, *Where the kit does not arrive whole*, what each boundary does not cover; only the statements dated 2026-12-28 were re-read)
-**Before that:** 0.19, 2026-11-24 (independent review of the research wing: sec 3-4 tracks are an objective with boundaries, not scripted steps and queries; sec 2 says what the research prefix buys and what bounds the damage; sec 5 treats a researcher's report as untrusted for instructions; web-tool facts re-read)
-**History:** versions 0.6 - 0.18 are in the kit's `CHANGELOG.md` (0.18, 2026-11-24: the configuration card, *When delegation pays*; 0.16, 2026-11-10: the orchestrator is Opus or Fable, *When to evaluate the working configuration*, the rebuilt sec 6 menu, sec 7 defaults by project type; 0.14 and 0.15, 2026-11-04, added the parallel-sessions channels, authority rules, *Who messages whom* and *Use cases* in sec 6).
+**History:** versions 0.6 - 0.19 are in the kit's `CHANGELOG.md` (0.19, 2026-11-24: independent review of the research wing: sec 3-4 tracks are an objective with boundaries, not scripted steps and queries; sec 2 says what the research prefix buys and what bounds the damage; sec 5 treats a researcher's report as untrusted for instructions; web-tool facts re-read; 0.18, 2026-11-24: the configuration card, *When delegation pays*; 0.16, 2026-11-10: the orchestrator is Opus or Fable, *When to evaluate the working configuration*, the rebuilt sec 6 menu, sec 7 defaults by project type; 0.14 and 0.15, 2026-11-04, added the parallel-sessions channels, authority rules, *Who messages whom* and *Use cases* in sec 6).
 
 ## TL;DR
 
@@ -495,13 +494,13 @@ Eight more, from the same post and three others [vendor practice, no figures: *B
 
 ### What a long session costs
 
-[DOCS: https://code.claude.com/docs/en/prompt-caching, read raw 2026-12-28; practice: *Maximizing the value of your Claude Code sessions*, 2026-08-14, and *Using Claude Code: session management and 1M context*, 2026-04-15, claude.com; *What a task costs on Opus 5.5*, claude.dev; same date]
+[DOCS: https://code.claude.com/docs/en/prompt-caching, read raw 2026-12-28; practice: *Maximizing the value of your Claude Code sessions*, 2026-08-14, and *Using Claude Code: session management and 1M context*, 2026-04-15, claude.com; *What a task costs on Opus 5.5*, claude.dev, 2026-09-25; all read raw 2026-12-28]
 
 Every turn re-reads the whole conversation, cheaply while the prompt cache is warm and at full price once it is not.
 
 - **`/clear` between unrelated tasks; `/compact` inside one**, before a break and not after it, saying what to keep.
 - **The cache lasts one hour in the main conversation on a subscription, and five minutes everywhere else**: in subagents, with an API key, and once the plan's limit is passed and usage credits pay.
-- **Choose model, tools and fast mode at the start.** Switching model rebuilds the cache. An MCP server that connects or drops does not while tool search defers its tools (the default on supported models); with tools loaded upfront it does.
+- **Choose model, tools and fast mode at the start.** Switching model rebuilds the cache. Changing effort does not on current models with a subscription or an API key; on older models it does (exceptions: playbook sec 3). Connecting an MCP server does not while tool search defers its tools (the default on supported models); with tools loaded upfront, connecting or removing one does.
 - **Start a `/loop` from a fresh session**: each firing is a full turn that carries the conversation it was started in.
 - **Rewind instead of correcting on top of a failed attempt**: go back to just after the useful reads and re-prompt with what the attempt taught. The dead end leaves the context.
 
@@ -519,7 +518,7 @@ In any of the three, do by hand what the missing piece did: run `check-docs.ps1 
 
 Answer in order and stop at the first that settles it:
 
-0. **Are the steps deterministic?** Then write a script and run it: no agent reasons through steps a rule already settles. **Can the main loop do it with a skill or a tool?** Then do it there - no agent, no session (sec 2 damper).
+0. **Are the steps deterministic?** Then write a script and run it: no agent reasons through steps a rule already settles (vendor practice, *How Anthropic's engineers turn ideas into AI agents*, claude.com, 2026-12-07, read raw 2026-12-28). **Can the main loop do it with a skill or a tool?** Then do it there - no agent, no session (sec 2 damper).
 1. **Does the project allow the vehicle?** The `CLAUDE.md` *Environment* block rules some out (anything that bills outside the plan, large fan-outs without a go-ahead). A ruled-out vehicle is still worth one line to the human when it would clearly fit: "a workflow would suit this; the project does not allow it here".
 2. **Run the 2x2 (sec 2)** -> the rigor, and whether agents are needed at all.
 3. **Who holds the plan?**

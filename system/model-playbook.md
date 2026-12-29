@@ -187,7 +187,8 @@ not say the same thing. **Whether part of the open-ended row below moves to Opus
 decision that this entry does not take** [PROJECT, unmeasured]: the kit has compared the two on nothing.
 The practice guide adds two head-to-head results on open-ended builds with a score, both by the vendor
 (re-read raw 2026-12-28): Opus 5.6's work won 93 of 100 chess games and 112 of 144 simulated robot-soccer
-games against Fable 5.2's. They bear on work with a score to beat, not on running agents or on judgment
+games against Fable 5.2's. The post says Opus 5.6 had some practice building chess engines in training,
+and argues that this does not explain most of the gain. The results bear on work with a score to beat, not on running agents or on judgment
 without a score, and they do not settle the row.
 
 **When a model is not good enough for a task, escalate in this order** [DOCS, *Which Claude model should
@@ -204,14 +205,14 @@ you build with?*, claude.dev, 2026-11-09]:
 Effort does not add knowledge or skill a model lacks; when that is what is missing, step 3 is the only
 one that helps.
 
-**How it failed says which step** [DOCS, *Claude Code effort level and model selection*, claude.dev,
+**How it failed says which step** [DOCS, *Claude Code effort level and model selection*, claude.com,
 2026-07-07, and *Using Claude Code: Spending your effort*, claude.dev, 2026-09-25; read raw 2026-12-28].
 It skipped a file, did not run the tests or stopped partway: raise effort. It had all the context, clearly
 tried and was still wrong: change model. The vendor's failure breakdown on Terminal-Bench 3.0 points the
 same way: more effort tended to reduce missed edge cases and did not fix a wrong approach.
 
 **Before any of the three, audit the prompt and the context** [DOCS, *What a task costs on Opus 5.5*,
-claude.dev, read raw 2026-12-28; one vendor benchmark of 44 support tickets, "an example rather than a
+claude.dev, 2026-09-25, read raw 2026-12-28; one vendor benchmark of 44 support tickets, "an example rather than a
 number to expect"]. Removing ritual steps and instructions that contradicted each other cut cost by a
 further 9% after the move to a newer model at low effort. A model change does not repair a
 contradictory prompt.
