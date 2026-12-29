@@ -28,7 +28,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 
 - **Anthropic official docs** [DOCS] - https://code.claude.com/docs/en/memory + https://code.claude.com/docs/en/best-practices
 - **Boris Cherny** (Claude Code creator) [DIRECT_FETCH] - https://howborisusesclaudecode.com/
-- **Anthropic Engineering** [DIRECT_FETCH] - https://anthropic.com/engineering/effective-context-engineering-for-ai-agents (Sep 2025)
+- **Anthropic Engineering** [DIRECT_FETCH] - https://www.anthropic.com/research/effective-context-engineering-for-ai-agents (Sep 2025)
 - **HumanLayer** [AGGREGATOR, low rigor] - https://www.humanlayer.dev/blog/writing-a-good-claude-md
 
 ---
@@ -81,9 +81,9 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 
 ## Hooks vs Rules [DOCS]
 
-- "Unlike CLAUDE.md instructions which are advisory, **hooks are deterministic and guarantee the action happens**"
-- "Use hooks for actions that **must happen every time with zero exceptions**"
-- If behavior MUST be guaranteed: hook. If it is guidance: CLAUDE.md rule
+- Deterministic, in the vendor's words: *"you configure the instruction, and Claude Code (the harness) has to execute this. This can be a hook, a deny rule, or a managed setting."* `CLAUDE.md` is the other kind: *"Claude is allowed to decide a guideline doesn't apply"* (best-practices page, read raw 2026-12-28; it replaces the older line that hooks "guarantee the action happens")
+- **A hook that crashes or times out lets the action through** unless it sets `onFailure: "block"` (same page and hooks reference; Claude Code v2.1.295 or later)
+- If a behavior must happen every time: hook. If something must never be touched: deny rule. If it is guidance: CLAUDE.md rule
 - **The test for a hard rule**: if Claude gets this wrong once, can you take it back? If not, make it a deny rule, a hook or a CI check, and keep one plain sentence in `CLAUDE.md` as well, because auto mode and Project threads read it. A Bash deny rule matches only the text of the command, so other spellings of the same action get past it (*Rethinking Claude Code best practices*, claude.dev, 2026-12-16, read raw 2026-12-28; settings reference, `permissions.deny`, read raw 2026-12-28: `Bash(curl *)` does not stop `/usr/bin/curl` or `sh -c 'curl ...'`)
 
 ## Skills vs Rules [DOCS]
@@ -91,6 +91,7 @@ Guidelines for maintaining this project's CLAUDE.md. All claims tagged with veri
 - "CLAUDE.md is loaded every session, so only include things that apply broadly"
 - "For domain knowledge or workflows that are only relevant sometimes, use **skills** instead"
 - Skills load on-demand, rules load always. Budget accordingly
+- **After compaction** Claude Code re-attaches each invoked skill, keeping only its first 5,000 tokens, within 25,000 tokens for all of them, newest first: older skills can drop out entirely (skills page, read raw 2026-12-28). Invoke the skill again to restore it
 
 ## Verification > Instructions [DOCS]
 
@@ -135,11 +136,11 @@ How docs reference each other - evaluated for token efficiency, maintenance, and
 |--------|-------------|-------------|----------|---------|
 | **Symlinks** | Zero (OS-level) | Low | Windows needs admin, OneDrive ignores, git tracks poorly | **Rejected** |
 | **Relative markdown links** | Zero (display only) | Low | Universal | **Active** |
-| **`@docs/FILE.md` refs** | Zero (Claude auto-loads) | Low | Claude Code only | **Active** |
+| **`@docs/FILE.md` refs** | The whole file, in every session (an import is loaded at launch; memory page, read raw 2026-12-28) | Low | Claude Code only | **Active**, only for a file every session needs |
 | **`ref-*.md` delegation** | Deferred (loaded on demand) | Medium | Universal | **Active - primary pattern (skills)** |
 | **Doc consolidation** | Higher (full file per read) | Low | Universal | **Rejected** |
 
-Decision: hybrid - `ref-*.md` for skill logic (loaded on-demand), `@docs/` in CLAUDE.md (auto-include), relative markdown links for human cross-refs. Symlinks explicitly rejected: Windows requires admin, OneDrive ignores them, git does not track them reliably.
+Decision: hybrid - `ref-*.md` for skill logic (loaded on-demand), `@docs/` in CLAUDE.md (auto-include, at the file's full context cost), relative markdown links for human cross-refs. Symlinks explicitly rejected: Windows requires admin, OneDrive ignores them, git does not track them reliably.
 
 ## Karpathy Principles for AI Coding
 

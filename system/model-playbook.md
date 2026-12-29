@@ -413,7 +413,10 @@ per-model does not carry to newly released models - Claude Code 2.1.280.)
 - **Hold top-level effort constant inside a cached conversation** - changing it restarts the prompt
   cache. Fable 5.2, Fable 5.1, Opus 5.6, Opus 5.5, Opus 5, Sonnet 5.6, Sonnet 5.5 and Haiku 5.5 support a
   per-message change that keeps the cache, on the platforms that offer it (effort page, read raw
-  2026-12-22).
+  2026-12-22). In Claude Code, on those models from Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5 on,
+  `/effort` keeps the cache by default with a subscription or an API key; on Amazon Bedrock, Google
+  Cloud's Agent Platform or a Claude apps gateway it needs v2.1.347 or later; with a HIPAA configuration
+  or `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` set it does not (prompt-caching page, read raw 2026-12-28).
 - **Haiku 5.5 is the first Haiku with effort**, and the vendor gives a level-by-level guide (Prompting
   Claude Haiku 5.5, "Use effort to control thinking", verbatim, re-read raw 2026-12-22):
   - *"`low` is the cheapest and fastest level. Use it for chat, short tool tasks, and simple,

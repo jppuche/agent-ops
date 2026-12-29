@@ -63,7 +63,8 @@ docs/                              living governance - edited as you work
 - **Built-in doubt**: before acting on persisted info (docs, memory, rules) for a decision with impact >= MEDIUM, verify declared assumptions still hold and assess staleness by date/context. When building a plan, declare starting assumptions; when evidence contradicts an active one, course-correct and say so
 - **Orchestrator integrates; agents produce**: any vehicle (subagents, team, workflow) only produces findings. Synthesis with the whole-project view and the application of corrections stay with the main session, in a step separate from production. Never let a review agent edit the artifact it reviews
 - **Search the codebase before creating anything new.** Review applicable skills before a task
-- **Hooks enforce, docs advise**: a behavior that MUST happen every time (block a command, gate a commit, carry the research prefix) is a hook, not another paragraph. Knowing a rule is not doing it under pressure
+- **Hooks enforce, docs advise**: a behavior that MUST happen every time (gate a commit, carry the research prefix) is a hook, not another paragraph; to forbid a tool or a path, use a deny rule. Knowing a rule is not doing it under pressure
+- **Start every session in this folder** (the project root): from a subfolder, the hooks and permission rules in `.claude/settings.json` do not load
 
 ## Working configuration
 

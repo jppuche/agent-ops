@@ -5,50 +5,11 @@ description: Decide whether to delegate, to what vehicle, on which model and eff
 
 # Agent dispatch - the 60-second procedure
 
-Six steps. Each one links to the doc that holds the detail; read that doc only when this page is not
-enough. Full rationale and sources: `system/model-playbook.md` and `system/agent-orchestration.md`.
+Six steps. Each links to the doc with the detail; read that doc only when this page is not
+enough. Rationale and sources: `system/model-playbook.md` and `system/agent-orchestration.md`.
 
-**Where those docs live.** In a project instantiated from agent-ops v0.2 or later they are under
-`system/` and the roles under `.claude/agents/`. If `system/model-playbook.md` is missing (another
-project, or an instance created before v0.2), or a role named below is not in `.claude/agents/`, read
-the doc or role from the master kit instead: its path is in `~/.claude/agent-ops-home.txt`; the roles
-there are under `agents/`, and you can pass a role's body as the prompt of a general-purpose agent, with
-its `model` and `effort` set on the call. Say once that the project is on an older kit version.
-Exception: `executor` and `operator` are absent by design in a `core`-tier project (research or
-advisory) - that is not an older kit. If the work needs one, say so and copy its file from the kit's
-`agents/` into `.claude/agents/` instead of running it unpinned.
-
-**A role file copied during this session may not be dispatchable until a new session or a resume.**
-Observed 2026-11-13 (one machine, one Claude Code build): roles copied by `init-project` failed with
-"Agent type not found" several turns later, seven times, and appeared after the session was resumed.
-After a copy, ask the user to start a new session (or resume this one) before the first dispatch.
-Claude Code v2.1.326 lists a fix for a first agent created during a session not being found; not
-re-tested in the kit, so the restart stays until a same-session dispatch on that build succeeds.
-
-**What the general-purpose fallback loses.** The role's frontmatter does not travel: `model`, `effort`,
-`maxTurns`, `omitClaudeMd` and, above all, the `tools` allowlist. The agent gets the general-purpose
-tool set, and a role body that says "you have no Bash" is then an instruction, not a boundary.
-- **`web-researcher`: the fallback is not acceptable when the working tree or the machine holds anything
-  private** (client data, credentials, personal files, another repository within reach). The role's
-  protection against an injected page is that it has no file or shell tools and starts without the
-  project's `CLAUDE.md`; a general-purpose agent reading untrusted pages has both, so a hijacked run
-  can read local files and send them out through a fetch URL. Start a new session instead, or wait for
-  one. Only on a machine and tree with nothing private may the fallback run, and then record it as a
-  known deviation (the project's `docs/status.md`, or the session's report where there is none). Where
-  no `.claude/agents/web-researcher.md` exists at all (the master kit repo), check the few claims you
-  need yourself on the raw pages (`system/templates/research-template.md`, *Raw-page verification
-  recipe*) or run the research from an instance.
-- **Every other role**: the fallback is acceptable. Pass `model` and `effort` on the call, and say what
-  is lost: the read-only roles (`adversarial-reviewer`, `domain-analyst`, `extractor`) become read-only
-  by instruction only; the turn cap and `omitClaudeMd` (where set) are gone; and the closing-line hook
-  (`check-closing-lines.ps1`) does not see an agent of type `general-purpose`.
-
-Reading `~/.claude/agent-ops-home.txt`: `~` is not a valid path for `Read`; expand it
-(`C:\Users\<user>\.claude\...` on Windows). **A denied Read is not a missing file.** With
-`blockReadsOutsideWorkingDirectories` on, reading the user profile is refused, and the message
-says so: do not tell the user to re-run `setup.ps1` (it already ran, and re-running changes
-nothing). Ask them to paste the kit path, or to add the folder with `/add-dir`. If the file truly
-does not exist, then `setup.ps1` was never run on this machine.
+**A doc or a role named here is missing?** See *Where those docs live*, at the end. Never swap
+`web-researcher` for a general-purpose agent where anything private is in reach.
 
 ## 1. Should this be delegated at all?
 
@@ -231,6 +192,48 @@ Then check the prompt against these:
 All pin their own model family and effort and end with fixed closing lines. `adversarial-reviewer`,
 `domain-analyst` and `extractor` are read-only by construction (no Edit, Write, NotebookEdit, Bash or PowerShell);
 `fidelity-verifier` needs `Bash` to run checks and is read-only by instruction; `web-researcher` has no
-file tools. Invoke by name rather than re-writing their prompts. A definition added during a session
-was observed to load only in a new session (or a resume), not on a later turn of the same session (see
-*Where those docs live*).
+file tools. Invoke by name rather than re-writing their prompts.
+
+## Where those docs live
+
+In a project instantiated from agent-ops v0.2 or later the docs are in
+`system/` and the roles under `.claude/agents/`. If `system/model-playbook.md` is missing (another
+project, or an instance created before v0.2), or a role named above is not in `.claude/agents/`, read
+the doc or role from the master kit instead: its path is in `~/.claude/agent-ops-home.txt`; the roles
+there are under `agents/`, and you can pass a role's body as the prompt of a general-purpose agent, with
+its `model` and `effort` set on the call. Say once that the project is on an older kit version.
+Exception: `executor` and `operator` are absent by design in a `core`-tier project (research or
+advisory) - that is not an older kit. If the work needs one, say so and copy its file from the kit's
+`agents/` into `.claude/agents/` instead of running it unpinned.
+
+**A role file copied during this session may not be dispatchable until a new session or a resume.**
+Observed 2026-11-13 (one machine, one Claude Code build): roles copied by `init-project` failed with
+"Agent type not found" several turns later, seven times, and appeared after the session was resumed.
+After a copy, ask the user to start a new session (or resume this one) before the first dispatch.
+Claude Code v2.1.326 lists a fix for a first agent created during a session not being found; not
+re-tested in the kit, so the restart stays until a same-session dispatch on that build succeeds.
+
+**What the general-purpose fallback loses.** The role's frontmatter does not travel: `model`, `effort`,
+`maxTurns`, `omitClaudeMd` and, above all, the `tools` allowlist. The agent gets the general-purpose
+tool set, and a role body that says "you have no Bash" is then an instruction, not a boundary.
+- **`web-researcher`: the fallback is not acceptable when the working tree or the machine holds anything
+  private** (client data, credentials, personal files, another repository within reach). The role's
+  protection against an injected page is that it has no file or shell tools and starts without the
+  project's `CLAUDE.md`; a general-purpose agent reading untrusted pages has both, so a hijacked run
+  can read local files and send them out through a fetch URL. Start a new session instead, or wait for
+  one. Only on a machine and tree with nothing private may the fallback run, and then record it as a
+  known deviation (the project's `docs/status.md`, or the session's report where there is none). Where
+  no `.claude/agents/web-researcher.md` exists at all (the master kit repo), check the few claims you
+  need yourself on the raw pages (`system/templates/research-template.md`, *Raw-page verification
+  recipe*) or run the research from an instance.
+- **Every other role**: the fallback is acceptable. Pass `model` and `effort` on the call, and say what
+  is lost: the read-only roles (`adversarial-reviewer`, `domain-analyst`, `extractor`) become read-only
+  by instruction only; the turn cap and `omitClaudeMd` (where set) are gone; and the closing-line hook
+  (`check-closing-lines.ps1`) does not see an agent of type `general-purpose`.
+
+Reading `~/.claude/agent-ops-home.txt`: `~` is not a valid path for `Read`; expand it
+(`C:\Users\<user>\.claude\...` on Windows). **A denied Read is not a missing file.** With
+`blockReadsOutsideWorkingDirectories` on, reading the user profile is refused, and the message
+says so: do not tell the user to re-run `setup.ps1` (it already ran, and re-running changes
+nothing). Ask them to paste the kit path, or to add the folder with `/add-dir`. If the file truly
+does not exist, then `setup.ps1` was never run on this machine.
