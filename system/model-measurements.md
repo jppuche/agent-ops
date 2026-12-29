@@ -75,6 +75,46 @@ default concurrent-subagent limit is 64 from v2.1.349 (section 7). API effort de
 (the effort page's new *Default effort level* list: Opus 5.5 and Haiku 5.5 `medium`, every other model
 `high`); ids, prices and the thinking-block reading order match. Knowledge cutoff, latency, retirement
 dates and the Claude Code effort defaults were not re-read, so `last_verified` stays 2026-11-24.
+**Re-verified 2026-12-22** (Opus 5.6 and Sonnet 5.6 release, 2026-12-21): every cell of the section 1
+table and every statement under it, with one exception, against the models overview, pricing, effort,
+model-config and advisor pages, the overview, what's-new and prompting pages of both new models, the
+Prompting Claude Haiku 5.5 page and the preserved-thinking page, read raw as whole pages that day; the
+deprecations page and the Fable 5.2 and Haiku 5.5 overview and what's-new pages, read raw on 2026-12-23;
+the API release notes of December 21 and 22 and the Claude Code changelog 2.1.354-2.1.356, read as the
+weekly detector's saved sections. The exception: Fable 5.2 being up to 30% faster than Fable 5.1 comes
+from its launch post (read 2026-11-10) and is on no page re-read here. Changed in section 1: the Opus and Sonnet columns (ids, knowledge cutoff Oct
+2026, retirement 2027-12-21, Sonnet thinking always on, Sonnet API default effort `medium`), the alias
+paragraph and provider table (Claude Code v2.1.354), a 30-day retention requirement for Opus 5.6, the
+cache-read line, and Opus 5.5 and Sonnet 5.5 as the previous generation. Unchanged and re-read: the Fable
+and Haiku columns, the Haiku price tiers, the Sonnet 4.5 retirement (its listed replacement is now
+`claude-sonnet-5-6`), the auto-compact note. Also changed: the vendor rule in section 2 (now names Opus
+5.6) and the thinking-block reading table behind *Switching the main model*; the section 3 default and
+per-message lists and two of the Haiku effort quotes; new Opus 5.6 and Sonnet 5.6 blocks and the fallback
+table in section 4; the advisor pairing for Sonnet 5.6 in section 8. The playbook's `last_verified` moves
+to 2026-12-22. **The kit has measured nothing on Opus 5.6 or Sonnet 5.6.** Every measurement below that
+has an Opus or Sonnet arm ran on Opus 5.5 or Sonnet 5.5: under the playbook's *When a measured row's
+model is superseded* those rows are history (the `adversarial-reviewer` effort A/B, the vision pass, the
+Sonnet arm of the `web-researcher` provenance test, and the Sonnet and Opus arms of the 2026-11-24
+fixture and kit-level tests). The Haiku rows ran on the model those roles still use. The *Optimizing for
+cost and intelligence* page was re-read and its figures still describe the 5.5 models, so nothing in the
+playbook cites a vendor measurement of delegation, the effort curve or the advisor on the 5.6 models.
+**Re-read 2026-12-28** (weekly run, from the detector's saved sections, not whole pages): the lineup and
+price tables, the deprecations status table, the effort page's default list, the Claude Code alias,
+default-effort and fallback tables, and the table of which model reads which thinking blocks. All match
+the 2026-12-22 entry above. Claude Code changelog 2.1.357 and 2.1.358: nothing about models. Nothing in
+section 1 changed and this partial re-read does not move `last_verified`.
+
+**Whole-page follow-up 2026-12-28** (maintainer session, raw `curl`), for the pages that run saw only
+up to its 60,000-character cut: the Claude Code model configuration page differs from the 2026-12-23
+copy by one link; *Choosing a model: cost and intelligence* is identical to the 2026-12-22 copy; the
+Sonnet 5.6 migration guide (listed by the run, not fetched; read here: its list of breaking changes,
+*Other changes*, *Refusals and fallback* and *Recommended changes*, not the code samples) is
+API-level, and its default effort and advisor list match playbook sections 3 and 8; the Opus 5.6
+prompting page says nothing about subagents or delegation. Nothing
+in section 1 changed. Not read whole: the settings reference (only `permissions`, `permissions.deny`,
+`fallbackModel` and `worktree`), the environment variables page and the platform advisor tool page.
+Their markers in `maintenance/freshness/state.json` were put back to the previous run's values, so
+the next run reports their changes again.
 
 ## Staffing measurements
 
@@ -82,6 +122,10 @@ dates and the Claude Code effort defaults were not re-read, so `last_verified` s
 is here is the record: the rule fixed before each test, the run counts and the results. Treat every
 figure as the maintainer's report, reproducible in shape (the protocol is below) and not auditable
 from the repo.
+
+**Read "Sonnet" and "Opus" in this file as Sonnet 5.5 and Opus 5.5.** Every run below predates
+2026-12-21, when the `sonnet` and `opus` aliases moved to the 5.6 models. Nothing here was re-run on
+them; the Haiku arms are on the model the Haiku roles still run on.
 
 **Haiku 5.5 A/B, k = 3 per arm** [PROJECT, measured 2026-10-09; 42 runs on hardened fixtures, each run
 confirmed on its intended model and effort from the transcript; cost per request from the usage log and
