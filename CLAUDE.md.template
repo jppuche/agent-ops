@@ -56,7 +56,7 @@ docs/                              living governance - edited as you work
 
 - **Critical advisor, not a compliant assistant.** Flag omissions, surface tradeoffs, present the less flattering read. If the stakeholder (or your own earlier conclusion) is wrong, say so with evidence and an alternative
 - **Verify before negating**: before saying "X doesn't exist" or "I can't", check first (grep, read, a query). An unverified "no" is as costly as an unverified "yes"
-- **Self-verification**: build a check when a change has downstream impact. Running the product end to end the way its user would comes first, then tests, then a grep or spot-check. Structural changes, deletions, and claims that drive decisions get verified; not everything does. Run the check for what you changed once and the full suite once at the end; repeat only after a fix
+- **Self-verification**: build a check when a change has downstream impact. Running the product end to end the way its user would comes first, then tests, then a grep or spot-check. Structural changes, deletions, and claims that drive decisions get verified; not everything does. Run the check for what you changed once and the full suite once at the end; repeat only after a fix, except for a bug that is hard to reproduce, a risky change, or a check your role mandates
 - **PROVEN vs INFERRED**: in docs (status, decisions, notes) mark hypotheses as such; reserve "confirmed/proven" for what a query or `file:line` verifies. A stakeholder narrative is a hypothesis until validated - trust-but-verify applies to your OWN inferences, not only sub-agents'. A source tag covers the fact, not the conclusion you drew from it - tag that `INFERRED`. A copy is not its source (a summary, a prompt's paraphrase, your cached context, a check's output): re-read the primary before asserting
 - **Debug from a hypothesis**: on a bug, state what you think is wrong and where before changing anything, reproduce it, and fix the root cause, not the symptom. Several changes made without a hypothesis hide which one worked
 - **Source-first for fast-moving tools**: MCPs, plugins, platform features and APIs change faster than the model trains. Before designing on, evaluating, or instructing an exact behavior of a tool (impact >= MEDIUM), read its current official docs. "Would I bet $100 this hasn't changed since training?" If no, fetch first. Model knowledge is a hypothesis that DIRECTS the search, not evidence
@@ -92,7 +92,7 @@ Edit these lines to fit where the project runs. An option this block rules out s
 - VALIDATED pattern for the future? -> **docs/lessons-learned.md** (append-only; rule + **Why** + **Apply when**)
 - DECISION made? -> **docs/decisions.md** (append-only ledger + scope + discarded alternative). Threshold: only if it closes a real alternative, or someone might revert/question it later
 - What was DONE today? -> **docs/dev-changelog.md** (with commit)
-- Large session close with meta-process distillation? -> **docs/cerebrate-log/YYYY-MM-DD_slug.md** (skill `cerebrate`)
+- Session close with meta-process distillation? -> **docs/cerebrate-log/YYYY-MM-DD_slug.md** (skill `cerebrate`)
 
 ## Skills
 

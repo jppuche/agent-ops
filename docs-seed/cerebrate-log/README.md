@@ -6,7 +6,8 @@ Lossless logs of Cerebrate sessions (the intelligent-reflection skill). Knowledg
 
 - **Large session**: ticket closed, sprint finished, significant architectural decision.
 - **Medium session**: mid-work with >5 consolidated findings, playbook phase close.
-- **Do NOT use for**: trivial sessions, one-off debugging, informational conversations.
+- **Small session**: only when a Cerebrate ran and reached PERSIST; the skill logs every run that does.
+- **Do NOT use for**: a session with no significant knowledge (the skill says so and stops), informational conversations.
 
 ## Format
 

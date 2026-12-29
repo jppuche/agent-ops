@@ -32,7 +32,7 @@ Do NOT invoke when: working on an existing project, asking about the method (use
 
 ## Inputs
 
-Collect before starting. If required ones are missing, ask for all of them in one message (use AskUserQuestion if available).
+Collect before starting. If required ones are missing, ask for all of them in one plain-text message (AskUserQuestion fits only a choice among options, such as `project_type`).
 
 | Input | Required | Default | Notes |
 |---|---|---|---|

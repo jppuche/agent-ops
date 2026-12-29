@@ -371,7 +371,7 @@ The vendor's own comparison is the page to read first: https://code.claude.com/d
 
 | Vehicle | What it is | When it fits | Cost |
 |---|---|---|---|
-| Advisor (`/advisor`) | the main model consults a stronger one at decision points; the advisor reads the whole conversation. **Deprecated in Claude Code: off from 2027-01-05** (advisor page, read raw 2026-12-21); the kit no longer proposes it - a stronger main model or a higher effort takes its place | a main session below Fable facing an expensive plan or repeated failure; a stopgap, reported as degraded, when a deadline rules out a gate. `system/model-playbook.md` sec 8; the project's `CLAUDE.md` *Environment* block says whether it may be used | one full read of the conversation per consult |
+| Advisor (`/advisor`) | the main model consults a stronger one at decision points; the advisor reads the whole conversation. **Deprecated in Claude Code: off from 2027-01-05** (advisor page, read raw 2026-12-21); the kit no longer proposes it - a stronger main model or a higher effort takes its place | not proposed. `system/model-playbook.md` sec 8 keeps the history; the project's `CLAUDE.md` *Environment* block says whether it may still be used until the cut-off | one full read of the conversation per consult |
 | `opusplan` | Opus in plan mode, Sonnet for execution | a planned change where execution is routine. It puts the code edits on Sonnet: measure it on your own tasks before making it a default | Opus while planning, Sonnet after; every entry to or exit from plan mode switches model and starts a fresh prompt cache (prompt-caching page, read raw 2026-12-28) |
 
 **Keeping work going unattended**

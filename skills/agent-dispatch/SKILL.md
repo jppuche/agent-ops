@@ -61,7 +61,7 @@ puts an agent at about 4x the tokens of a chat and a multi-agent system at about
 agent session, a fan-out is roughly 4x - the kit's derivation (`system/agent-orchestration.md` sec 2).
 
 Scale by task shape: fact-finding = 1 agent; a comparison = 2-4; more only with non-overlapping
-questions, above five only with the *Environment* go-ahead.
+questions, and past the *Environment* block's limit only with its go-ahead.
 
 ## 4. Which model and effort?
 
@@ -101,8 +101,8 @@ card. A task a handful of tool calls settles and that is easy to undo needs no c
 
 A subagent starts cold: it gets CLAUDE.md and a git snapshot, **not** your conversation, not the files
 you already read. The CLAUDE.md it gets can be your session's startup copy (observed once), so if another
-session has been editing auto-loaded docs, tell it to read them from disk. A named role needs 1-3;
-an ad hoc agent also 4, 5 if it must not write, 6 for web work:
+session has been editing auto-loaded docs, tell it to read them from disk. A kit role invoked by its
+own name needs 1-3. Any other agent also needs 4; 5 when it must not write; 6 for web work:
 
 1. **Objective** - one operationalizable question, not a topic.
 2. **Boundaries** - what is in scope and explicitly what is not (prevents duplicated work in a fan-out).

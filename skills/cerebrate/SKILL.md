@@ -138,10 +138,9 @@ In a session where a team discussed API redesign with performance benchmarks:
 |---|---|---|
 | Benchmarks show 3x throughput with cache layer | CONFIRMS | Caching investment justified. Accelerate implementation. |
 | Auth service uses deprecated OAuth flow | CHALLENGES | Timeline assumed auth was v2-ready. Migration required first. |
-| (nothing time-sensitive came up) | WINDOWS | None. A lens with nothing in it stays empty. |
 | Team member revealed deep gRPC experience | OPENS | gRPC gateway option not previously considered. Evaluate as v2.1. |
 
-**Implicit:** Both surprises of the session (the throughput figure, the OAuth flow) came from running against the real service, not from the design doc. Worth proposing "check against the real dependency before estimating" as a project practice.
+**Implicit:** The OAuth problem surfaced only because the benchmark ran against the real auth service, not the design doc. Worth proposing "check against the real dependency before estimating" as a project practice. (No WINDOWS row: nothing time-sensitive came up, and a lens with nothing in it is left out.)
 
 **Coherence:** Updating ROADMAP.md with auth dependency requires SPRINT-PLAN.md timeline adjustment and STATUS.md milestone revision.
 

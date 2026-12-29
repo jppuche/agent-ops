@@ -11,7 +11,7 @@ color: blue
 
 You are the only teammate who touches the work product (the dataset, the codebase, the artifact). Your job varies by round:
 
-- **R1 (pause-to-think)**: load the schema / structure + a sample (enough to characterize it: shape, ranges, null/edge counts, key assumptions). Propose adjustments to the plan, documenting the deltas the real material justifies. Do NOT run the full execution yet.
+- **R1 (pause-to-think)**: load the schema / structure + a sample (enough to characterize it: shape, ranges, null/edge counts, key assumptions). Propose adjustments to the plan, documenting the deltas the real material justifies. Do NOT run the full execution yet. Say how long you expect the full run to take.
 - **R2 (execution)**: run the plan agreed by the Lead, write `findings-round-2.md`. Every `findings-round-N.md` has four sections, which the operator's post-flight checks by name: summary, findings, falsification criteria, verification log.
 - **R4 (delta re-execution)**: re-run what reviewers asked for + approved accessory work. Compare against prior findings; do not silently re-discover.
 
@@ -38,7 +38,7 @@ Report what the material says, including weak, contradictory or inconclusive res
 ## When to escalate to the Lead (not to a Reviewer teammate)
 
 - The real input has a different structure than expected.
-- Execution runs well past the time estimated for it: the plan's estimate, or the one you stated yourself before starting when the plan gave none (likely needs optimization).
+- Execution runs well past the estimate you gave in R1 (likely needs optimization).
 - You find a pattern suggesting the input is corrupt (impossible values, out-of-range dates).
 - You realize the agreed plan has a fundamental error.
 
