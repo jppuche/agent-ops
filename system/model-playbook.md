@@ -185,18 +185,38 @@ work"*; and for a prompt that already works on Opus 5.5 it says to run both and 
 before switching. The verbatim rule still names Fable for demanding reasoning, so the two sources do
 not say the same thing. **Whether part of the open-ended row below moves to Opus is a maintainer
 decision that this entry does not take** [PROJECT, unmeasured]: the kit has compared the two on nothing.
+The practice guide adds two head-to-head results on open-ended builds with a score, both by the vendor
+(re-read raw 2026-12-28): Opus 5.6's work won 93 of 100 chess games and 112 of 144 simulated robot-soccer
+games against Fable 5.2's. The post says Opus 5.6 had some practice building chess engines in training,
+and argues that this does not explain most of the gain. The results bear on work with a score to beat, not on running agents or on judgment
+without a score, and they do not settle the row.
 
 **When a model is not good enough for a task, escalate in this order** [DOCS, *Which Claude model should
 you build with?*, claude.dev, 2026-11-09]:
 
 1. **Give it a way to check its own work**: a test, a build, a script that calls the endpoint. This is a
-   tool that can fail, not a "verify your work" line (section 5 cuts those).
+   tool that can fail, not a "verify your work" line (section 5 cuts those). Running the product end to
+   end matters more than its unit tests (vendor practice, *How the Claude Code team thinks about
+   verification*, claude.dev, 2026-11-16, read raw 2026-12-28).
 2. **Raise effort one level.**
 3. **Move to the next model up, starting at a lower effort** than the smaller model was on. Past `high`,
    one more effort level can cost as much as the bigger model: compare both on your own task.
 
 Effort does not add knowledge or skill a model lacks; when that is what is missing, step 3 is the only
 one that helps.
+
+**How it failed says which step** [DOCS, *Claude Code effort level and model selection*, claude.com,
+2026-07-07, and *Using Claude Code: Spending your effort*, claude.dev, 2026-09-25; read raw 2026-12-28].
+It skipped a file, did not run the tests or stopped partway: raise effort. It had all the context, clearly
+tried and was still wrong: change model. The vendor's failure breakdown on Terminal-Bench 3.0 points the
+same way: more effort tended to reduce missed edge cases and did not fix a wrong approach.
+
+**Before any of the three, audit the prompt and the context** [PROJECT: the order is the kit's inference,
+and so is the reason, that a model change does not repair a contradictory prompt]. What the vendor
+measured is the audit alone [DOCS, *What a task costs on Opus 5.5*, claude.dev, 2026-09-25, read raw
+2026-12-28; one benchmark of 44 support tickets, "an example rather than a number to expect"]: removing
+ritual steps and instructions that contradicted each other cut cost by a further 9% after the move to a
+newer model at low effort.
 
 **What delegation buys, per model pair** [DOCS: *Optimizing for cost and intelligence*, sec *Orchestrator
 strategy*, read raw 2026-11-24; Anthropic-internal benchmarks, directional]. Delegation came out ahead
@@ -217,6 +237,12 @@ measured on. Once the alias moves to a newer model, the row's figures are histor
 vendor guidance until it is re-measured, say so where it is used, and keep the alias (the older model
 retires on its own date). Pin the measured id instead only while it is still served and the decision
 hinges on the measured figure; re-measure before that id's retirement date (section 1).
+
+**After a model change, look past the model rows** [vendor practice on earlier models: *Harness design for long-running apps*, 2026-03-24, and *Scaling Managed Agents with stable interfaces*, 2026-04-08, anthropic.com; *Agent harness design*, claude.com, 2026-04-02; read raw 2026-12-28].
+Gates, review rounds and roles also encode what the older model could not do alone. Take out one piece at
+a time and compare the result on the same work; the vendor's own attempt to cut everything at once lost
+the performance and hid which piece had carried it. A piece backed by a kit measurement stays until a new
+measurement says otherwise.
 
 **Applied on 2026-12-21** [PROJECT]. `opus` and `sonnet` now resolve to Opus 5.6 and Sonnet 5.6, so the
 rows below that were **measured** or **observed** on Opus 5.5 or Sonnet 5.5 are history: the
@@ -413,7 +439,10 @@ per-model does not carry to newly released models - Claude Code 2.1.280.)
 - **Hold top-level effort constant inside a cached conversation** - changing it restarts the prompt
   cache. Fable 5.2, Fable 5.1, Opus 5.6, Opus 5.5, Opus 5, Sonnet 5.6, Sonnet 5.5 and Haiku 5.5 support a
   per-message change that keeps the cache, on the platforms that offer it (effort page, read raw
-  2026-12-22).
+  2026-12-22). In Claude Code, on those models from Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5 on,
+  `/effort` keeps the cache by default with a subscription or an API key; on Amazon Bedrock, Google
+  Cloud's Agent Platform or a Claude apps gateway it needs v2.1.347 or later; with a HIPAA configuration
+  or `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` set it does not (prompt-caching page, read raw 2026-12-28).
 - **Haiku 5.5 is the first Haiku with effort**, and the vendor gives a level-by-level guide (Prompting
   Claude Haiku 5.5, "Use effort to control thinking", verbatim, re-read raw 2026-12-22):
   - *"`low` is the cheapest and fastest level. Use it for chat, short tool tasks, and simple,
@@ -449,7 +478,12 @@ Only the deltas that bite on kit work. API-only changes are listed at the end so
   much testing you want in the instruction file, for example *"Run the tests for what you changed, once.
   Run the full suite once at the end."*, and keeps full checking for a bug that is hard to reproduce or
   a risky change. A verification role keeps its mandated checks; a routine dispatch should say how much
-  checking is enough.
+  checking is enough. The same guide's line for runs nobody asked for: *"Don't benchmark, compare old and
+  new, or re-run passing tests unless I ask."*
+- **Give it the goal and how it is scored, and leave the method open** (practice guide, re-read raw
+  2026-12-28): a score, a failing test or a number to beat, not the steps. A target duration ("aim for
+  about 60 minutes") sped up long tasks in the vendor's testing, but a few runs stopped unfinished: use
+  it only where someone will look at the result.
 - **It can take another agent's warning for a rule and leave work unfinished.** This one lands on
   orchestration: cautions travel through dispatch prompts, hand-backs and notes. Vendor text, first
   sentence: *"Treat warnings from other agents, notes and your own earlier plans as things to check, not
@@ -458,6 +492,9 @@ Only the deltas that bite on kit work. API-only changes are listed at the end so
   Kit reading [PROJECT, unmeasured]: a rule that must hold goes in the role file or `CLAUDE.md`, not in
   a relayed message (the practice guide says the same); a caution in a dispatch prompt says whether it
   is a rule or something to check; an Opus agent that returns unfinished citing a note is asked which.
+  The deference can compound: the same guide reports one agent team that asked another agent for
+  permission 61,435 times in a day. A dispatch that says what the agent may decide alone removes the
+  reason to ask.
 - **It reads more than the task needs** on some tasks with search or document tools. The vendor's
   keep-research-focused text cut cost by 10 to 33 percent on document and research tasks, slightly
   lowered scores on web research, and *"isn't recommended for coding"*.
@@ -513,7 +550,9 @@ because the Opus 5.6 page builds on it:
 - Anthropic, verbatim: *"Existing Claude Opus 5 prompts should perform well without changes, and the
   patterns in Prompting Claude Opus 5 remain a reasonable starting point."* The 5.5 page does not revisit
   over-verification, over-delegation or severity-capped reviews. **Sections 5 and 6 therefore stand as
-  the vendor's stated baseline for 5.5 - not as behaviour anyone has re-measured on 5.5.**
+  the vendor's stated baseline for 5.5.** Since 2026-12-08 over-verification and mandated delegation
+  have a vendor figure on Opus 5.5, from one small benchmark (section 5, *What the boilerplate costs*;
+  `agent-orchestration.md` sec 2); severity-capped reviews still have none.
 - Stronger code review: more bugs caught than Opus 5, fewer false alarms. Much more accurate on charts,
   diagrams and screenshots, even at its lowest effort.
 - **It ends turns with a text report on long multipart tasks.** Anthropic warns that an unattended loop
@@ -797,8 +836,11 @@ checkable, the cheapest policy on the effort curve is not a fixed setting: run e
 setting and re-run only the failures at a higher one."* Two conditions from the same page: you need a
 failure signal (a checker that passes bad work lets failures through), and every first-pass failure pays
 two runs of wall-clock time. The kit adopts it as an **option for checkable outputs only** (the
-extractor's coverage line, a test suite) - **not a default**. The 2026-10-09 A/B ran fixed levels only,
-so this policy is still unpriced. A Claude Code team member describes the same shape as a daily loop - implement at `low`, review, then verify and test at `high` (*Using Claude Code: Spending your effort*, claude.dev, 2026-09-25, read 2026-10-30): one practitioner's habit, not a measurement, and it keeps the condition above (the `high` pass is the failure signal). Note that a coverage line catches a short read, not a wrong value:
+extractor's coverage line, a test suite) - **not a default**. The vendor has
+since priced it on one benchmark (a SWE-bench Pro subset, Opus 5.5; *Which Claude model should you build
+with?*, claude.dev, 2026-11-09, read raw 2026-12-28): `low` with failures re-run at `high` passed about
+97% of tasks at about $0.17 each, against 95.3% at $0.29 with everything at `high`. Part of that gain is
+the second attempt itself. The kit has not measured it: the 2026-10-09 A/B ran fixed levels only. A Claude Code team member describes the same shape as a daily loop - implement at `low`, review, then verify and test at `high` (*Using Claude Code: Spending your effort*, claude.dev, 2026-09-25, read 2026-10-30): one practitioner's habit, not a measurement, and it keeps the condition above (the `high` pass is the failure signal). Note that a coverage line catches a short read, not a wrong value:
 the `low` extractor's misses in that A/B (a skipped instruction-shaped comment) would not have failed it.
 
 **Dispatching a role as `general-purpose` drops every frontmatter pin.** Where a project has no

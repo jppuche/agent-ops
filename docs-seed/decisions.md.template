@@ -31,5 +31,6 @@ related_docs:
 ## Conventions
 
 - **Append-only**: to change your mind, add a new row and set the previous one to `Status: superseded-by <date>`. Preserves the "why we changed" history.
+- **Discarded alternatives carry their best argument**, not only their name: write the strongest reason someone would have chosen them. In a vendor study the human adopted the option the agent leaned to 86% of the time, and the agents rarely made the case for the other one (*How AI agents shape experts' judgment calls*, anthropic.com, 2026-10-27, read raw 2026-12-28).
 - **Decisions touching production**: not closed without the project's validation steps.
 - **Relation to status.md**: the "Decisions" section of `status.md` is the summary of the *current* decisions to start a session; this file is the full historical ledger (including superseded ones).

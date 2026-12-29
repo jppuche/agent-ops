@@ -52,7 +52,7 @@ Collect before starting. If any required one is missing, prompt one by one (use 
 
 ### Step 1: validate inputs
 - **Resolve `bundle_path`**: (1) explicit arg; (2) read `~/.claude/agent-ops-home.txt` (written by `setup.ps1`); (3) ask. A denied Read is not a missing file: if reading the user profile is refused (`blockReadsOutsideWorkingDirectories`), ask for the kit path or `/add-dir`. If the file is truly missing, or the recorded path no longer exists (kit moved), tell the user to re-run `setup.ps1`.
-- The bundle must contain: `CLAUDE.md.template`, `.gitignore`, `system/agent-orchestration.md`, `system/model-playbook.md`, `system/model-measurements.md`, `system/verification-contract.md`, `system/cross-validation-prompt.md`, `system/claude-md-guide.md`, `system/templates/research-template.md`, `system/templates/parallel-sessions-protocol.md`, `system/scripts/{check-docs.ps1,capture-agent-prompt.ps1,log-subagent-usage.ps1,check-closing-lines.ps1,settings.hooks.json}`, `agents/{executor,fidelity-verifier,domain-analyst,adversarial-reviewer,web-researcher,operator,extractor}.md` (all seven must be in the bundle whatever the tier), `docs-seed/{lessons-learned.md.seed,status.md.template,scratchpad.md.template,decisions.md.template,dev-changelog.md.template,cerebrate-log/README.md}`. If any missing -> ABORT listing what's missing.
+- The bundle must contain: `CLAUDE.md.template`, `.gitignore`, `system/agent-orchestration.md`, `system/model-playbook.md`, `system/model-measurements.md`, `system/verification-contract.md`, `system/cross-validation-prompt.md`, `system/claude-md-guide.md`, `system/templates/research-template.md`, `system/templates/parallel-sessions-protocol.md`, `system/scripts/{check-docs.ps1,capture-agent-prompt.ps1,log-subagent-usage.ps1,check-closing-lines.ps1,log-skill-usage.ps1,settings.hooks.json}`, `agents/{executor,fidelity-verifier,domain-analyst,adversarial-reviewer,web-researcher,operator,extractor}.md` (all seven must be in the bundle whatever the tier), `docs-seed/{lessons-learned.md.seed,status.md.template,scratchpad.md.template,decisions.md.template,dev-changelog.md.template,cerebrate-log/README.md}`. If any missing -> ABORT listing what's missing.
 - `dest`: empty or doesn't exist -> OK, clean scaffold. Non-empty with `allow_nonempty` false -> ABORT and ask. Non-empty with `allow_nonempty` true -> MERGE mode (never overwrite an existing file without explicit per-file confirmation).
 - `stakeholder`: if the value is a pronoun in any language ("me", "you", "I", "tú", "yo", "usted") or is shorter than three characters, ask again for a name and role (or the business/owner). A short value the user then confirms (a team acronym such as "QA") is accepted. A run accepted "tú" and wrote it into `CLAUDE.md` (observed 2026-11-13).
 - Confirm the inputs with the user (especially `dest`, `project_type`, `stakeholder` and `domain`). No step below runs until the user confirms.
@@ -113,7 +113,7 @@ If `enable_doc_hooks`: install the hooks so docs auto-check with zero user overh
 mkdir -p "<dest>/.claude"
 cp "<bundle_path>/system/scripts/settings.hooks.json" "<dest>/.claude/settings.json"
 ```
-The hooks invoke `system/scripts/check-docs.ps1`, `capture-agent-prompt.ps1`, `log-subagent-usage.ps1` and `check-closing-lines.ps1` (copied with `system/` in Step 4). If `enable_doc_hooks` is false, skip - the scripts are still present and runnable by hand.
+The hooks invoke `system/scripts/check-docs.ps1`, `capture-agent-prompt.ps1`, `log-subagent-usage.ps1`, `check-closing-lines.ps1` and `log-skill-usage.ps1` (copied with `system/` in Step 4). If `enable_doc_hooks` is false, skip - the scripts are still present and runnable by hand.
 
 ### Step 6c: domain layer (if `--domain`)
 When a domain is supplied, apply it on top of the core:
@@ -148,7 +148,7 @@ Print: `dest`, files/folders created (with line counts), the project type and ti
 - **Hardcode CLAUDE.md content in the skill**: violates DRY; extract from the template file so they stay in sync.
 - **Run as a Bash script outside Claude Code**: loses the confirmation gate before destructive ops.
 - **Always run git init**: optional flag.
-- **Bundle the skills into the project**: skills install at user level (`~/.claude/skills/`), not per-project.
+- **Bundle the skills into the project**: skills install at user level (`~/.claude/skills/`), not per-project. The cost to state when the user plans cloud sessions: user-level skills do not travel there unless they are enabled on the user's claude.ai account, and the kit's hooks do not start there (`system/agent-orchestration.md` sec 6, *Where the kit does not arrive whole*).
 
 ## Calibration
 - **Idempotency**: safe to re-run only with explicit override; default aborts on non-empty.

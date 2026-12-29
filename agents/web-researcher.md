@@ -22,8 +22,9 @@ repo read access plus an outbound fetch, an injected page could ask it to read l
 them somewhere. It needs neither: everything it works from comes from the web. (Adopted 2026-09-29 on
 an independent audit's finding. No role in the kit holds both file tools and the web tools. Roles with
 `Bash` (`fidelity-verifier`, `operator`, `executor`) can still reach the network through a shell
-command, so a project that needs that boundary adds a deny rule on network commands, or Cerbero's
-`pre-tool-security.py`.)
+command, so a project that needs that boundary turns on the sandbox with a domain allowlist. A deny
+rule on network commands, or Cerbero's `pre-tool-security.py`, matches the command text only: a second
+layer, not the boundary.)
 
 **Why it starts without the project's `CLAUDE.md`** (`omitClaudeMd`). A hijacked run can only leak
 what it holds, through the URL of a fetch or a search query. Without the project's instruction files

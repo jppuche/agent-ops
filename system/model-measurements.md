@@ -116,6 +116,14 @@ in section 1 changed. Not read whole: the settings reference (only `permissions`
 Their markers in `maintenance/freshness/state.json` were put back to the previous run's values, so
 the next run reports their changes again.
 
+**Blog read 2026-12-23, applied 2026-12-28** (maintainer sessions). 105 vendor posts downloaded raw and 101
+read whole: 25 from claude.dev/blog, the rest from anthropic.com/research and claude.com/resources. 18 of
+the claude.dev posts had been marked as seen by the weekly run without being read. The 62 posts cited by
+the accepted changes were downloaded again on 2026-12-28 and every cited line was still there. Blog posts
+are vendor practice and vendor benchmarks: nothing here re-verified section 1, so the playbook's
+`last_verified` does not move. Vendor figures added to the kit in this pass: the two Opus 5.6 against
+Fable 5.2 game results (section 2) and the low-then-high price (section 7). The kit measured neither.
+
 ## Staffing measurements
 
 **The fixtures, prompts and scorers behind these tables are not published in this repository.** What
@@ -269,6 +277,56 @@ the vendor's eval-design rules; each item names the kit run it would have change
   the agent the answer.
 - **Pre-register the rule**, as v0.5.0 did, and record cost per completed task, not per token: a retry
   costs more than the savings of a cheaper first pass.
+
+**Nineteen more checks, independent of the model** [vendor practice from the posts named, read raw
+2026-12-28; the letters point to the list below; no kit run has been checked against them yet].
+
+*The cases*
+
+1. Keep a held-out set that whoever tunes the prompt never sees; a tuning score that rises while the
+   held-out one stays flat is overfitting [A, B].
+2. Include clean controls, and score false alarms next to misses [C, D].
+3. Include cases where the behaviour must **not** happen [E].
+4. Write one reference solution per task and check that it passes every grader [E].
+5. A task that fails on every run is usually broken or ambiguous, not headroom [A, E].
+6. Take cases from real transcripts, above all where a person corrected the agent [F].
+7. Take the truth from outcomes (incidents, reverts), not from review comments [G].
+8. Keep the answers out of the agent's reach: with web and code tools, one model worked out which
+   benchmark it was in, found the answer key and decrypted it [H].
+
+*The grading*
+
+9. More model or more effort should score better; if it does not, suspect the tasks or the grader [A].
+10. A model judge compares blind and in random order [A, I].
+11. Give the grader a way to answer "unknown" [E].
+12. Score the result, not the path, unless the path is what is being tested [E].
+
+*The numbers*
+
+13. Before counting, set aside runs that ended in a timeout, an API error or a cut-off answer, and report
+    how many. Machine resources alone moved one benchmark by 6 points: give every arm the same ones [A, J].
+14. When both arms answer the same cases, compare case by case, not the two averages [K].
+15. Work out first whether that many cases can show the difference you would act on; if not, do not run
+    it [K].
+16. "Passes all k runs" is a much harder bar than the per-run rate: 75% per run is 42% for three in a row.
+    This applies to the kit's own k = 3: say which of the two a result reports [E].
+17. Spread between runs is a result, not only noise: report it per arm [D].
+18. Cost: look at the most expensive cases apart from the average (on one 20-problem benchmark two carried
+    43% of the spend), and count the human time spent correcting [L, D].
+
+*Afterwards*
+
+19. Run it again when a rule, a skill or the model changes [F].
+
+Sources: [A] *Automating eval design and hillclimbing with Claude* (above). [B] *How Anthropic's engineers
+turn ideas into AI agents*, claude.com, 2026-12-07. [C] *How the Claude Code team does code review*,
+claude.dev, 2026-10-15. [D] *How six teams evaluate new models*, claude.com, 2026-12-17. [E] *Demystifying
+evals for AI agents*, anthropic.com, 2026-01-09. [F] *The path to an AI-native SDLC*, claude.com,
+2026-12-17. [G] *Our PRs doubled every 45 days*, claude.dev, 2026-12-08. [H] *Eval awareness in Opus 4.6
+on BrowseComp*, anthropic.com, 2026-03-06. [I] *Improving skill-creator*, claude.com, 2026-03-03.
+[J] *Infrastructure noise in agentic coding evals*, anthropic.com, 2026-02-05. [K] *A statistical approach
+to model evaluations*, anthropic.com, 2024-11-19. [L] *Which Claude model should you build with?*,
+claude.dev, 2026-11-09.
 
 ## Research wing: fixture test of the prefix (2026-11-24)
 
