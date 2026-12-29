@@ -24,14 +24,17 @@ request may be merged by the run or waits for the maintainer.
 | Claude Code changelog, API release notes | entries above the marker (the last entry processed), or the marker entry's text changing |
 | `llms.txt` of code.claude.com and of platform.claude.com (API reference excluded) | a page added, removed or retitled |
 | Every code.claude.com / platform.claude.com doc page cited in `system/`, `agents/`, `skills/`, `docs-seed/` or `CLAUDE.md.template` | a section's hash changing, or the page returning 404 |
-| claude.dev posts (`llms.txt`), anthropic.com sitemap (`news/`, `claude/`, `features/`, one-segment pages) | a URL not seen before |
+| claude.dev posts (`llms.txt`), anthropic.com sitemap (`news/`, `claude/`, `features/`, `research/`, one-segment pages), claude.com sitemap (`resources/articles/`, `resources/guides/`) | a URL not seen before |
 | The model lineup | the ids in the *Claude API ID* row of the vendor's models overview differ from the ids in the *API id* row of the playbook's section 1 |
 
 The watch list of doc pages is derived from the kit's own citations: cite a page and it is watched,
-drop the citation and it is not. Not covered: anthropic.com/engineering and claude.com/blog (their
-indexes did not yield post links to a plain fetch on 2026-11-24, and the claude.com/blog index
-linked to claude.dev posts),
-and any page behind a login.
+drop the citation and it is not. The engineering posts are covered through `research/`
+(anthropic.com/engineering redirects there). Not covered: claude.com/blog (on 2026-11-24 its index
+linked to claude.dev posts), the other sections of the claude.com sitemap (marketplace, customer
+stories, webinars, translations), and any page behind a login. The `research/` and claude.com
+lists started from the sitemaps as they were on 2026-12-23, when those sections were read by hand
+(33 of 244 research pages and 47 of the claude.com entries, chosen by title): an entry from before
+that date that was not chosen then will not come up by itself.
 
 Nothing fetched is cut. A source longer than 60,000 characters is written as numbered part files,
 and the run reads every part. Each run fetches at most 12 new doc pages and 8 new posts per source;
@@ -75,7 +78,8 @@ The markers advance only by merging, so nothing is lost by leaving one open; it 
 - **Undo a merge**: `git revert <commit>` on `main` and push. That also puts the markers back, so the
   next run finds the same changes again. The branch rules refuse a force-push to `main`.
 - **Environment**: the task's cloud environment needs `claude.dev` in its allowed domains (the default
-  allowlist covers the other sources). Without it the run reports claude.dev as not read every week:
+  allowlist covers the other sources, `claude.com` and `www.anthropic.com` included: cloud environments
+  page, *Default allowed domains*, read raw 2026-12-22). Without it the run reports claude.dev as not read every week:
   that was the case in every cloud run from 2026-11-30 to 2026-12-21, so no claude.dev post reached
   the kit through this run in that time. The setting is at claude.ai/code: the environment selector,
   *Edit cloud environment*, *Network access*, *Additional allowed domains*. A source that is not
