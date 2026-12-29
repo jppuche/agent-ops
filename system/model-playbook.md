@@ -185,6 +185,10 @@ work"*; and for a prompt that already works on Opus 5.5 it says to run both and 
 before switching. The verbatim rule still names Fable for demanding reasoning, so the two sources do
 not say the same thing. **Whether part of the open-ended row below moves to Opus is a maintainer
 decision that this entry does not take** [PROJECT, unmeasured]: the kit has compared the two on nothing.
+The practice guide adds two head-to-head results on open-ended builds with a score, both by the vendor
+(re-read raw 2026-12-28): Opus 5.6's work won 93 of 100 chess games and 112 of 144 simulated robot-soccer
+games against Fable 5.2's. They bear on work with a score to beat, not on running agents or on judgment
+without a score, and they do not settle the row.
 
 **When a model is not good enough for a task, escalate in this order** [DOCS, *Which Claude model should
 you build with?*, claude.dev, 2026-11-09]:
@@ -199,6 +203,18 @@ you build with?*, claude.dev, 2026-11-09]:
 
 Effort does not add knowledge or skill a model lacks; when that is what is missing, step 3 is the only
 one that helps.
+
+**How it failed says which step** [DOCS, *Claude Code effort level and model selection*, claude.dev,
+2026-07-07, and *Using Claude Code: Spending your effort*, claude.dev, 2026-09-25; read raw 2026-12-28].
+It skipped a file, did not run the tests or stopped partway: raise effort. It had all the context, clearly
+tried and was still wrong: change model. The vendor's failure breakdown on Terminal-Bench 3.0 points the
+same way: more effort tended to reduce missed edge cases and did not fix a wrong approach.
+
+**Before any of the three, audit the prompt and the context** [DOCS, *What a task costs on Opus 5.5*,
+claude.dev, read raw 2026-12-28; one vendor benchmark of 44 support tickets, "an example rather than a
+number to expect"]. Removing ritual steps and instructions that contradicted each other cut cost by a
+further 9% after the move to a newer model at low effort. A model change does not repair a
+contradictory prompt.
 
 **What delegation buys, per model pair** [DOCS: *Optimizing for cost and intelligence*, sec *Orchestrator
 strategy*, read raw 2026-11-24; Anthropic-internal benchmarks, directional]. Delegation came out ahead
@@ -460,7 +476,12 @@ Only the deltas that bite on kit work. API-only changes are listed at the end so
   much testing you want in the instruction file, for example *"Run the tests for what you changed, once.
   Run the full suite once at the end."*, and keeps full checking for a bug that is hard to reproduce or
   a risky change. A verification role keeps its mandated checks; a routine dispatch should say how much
-  checking is enough.
+  checking is enough. The same guide's line for runs nobody asked for: *"Don't benchmark, compare old and
+  new, or re-run passing tests unless I ask."*
+- **Give it the goal and how it is scored, and leave the method open** (practice guide, re-read raw
+  2026-12-28): a score, a failing test or a number to beat, not the steps. A target duration ("aim for
+  about 60 minutes") sped up long tasks in the vendor's testing, but a few runs stopped unfinished: use
+  it only where someone will look at the result.
 - **It can take another agent's warning for a rule and leave work unfinished.** This one lands on
   orchestration: cautions travel through dispatch prompts, hand-backs and notes. Vendor text, first
   sentence: *"Treat warnings from other agents, notes and your own earlier plans as things to check, not
@@ -469,6 +490,9 @@ Only the deltas that bite on kit work. API-only changes are listed at the end so
   Kit reading [PROJECT, unmeasured]: a rule that must hold goes in the role file or `CLAUDE.md`, not in
   a relayed message (the practice guide says the same); a caution in a dispatch prompt says whether it
   is a rule or something to check; an Opus agent that returns unfinished citing a note is asked which.
+  The deference can compound: the same guide reports one agent team that asked another agent for
+  permission 61,435 times in a day. A dispatch that says what the agent may decide alone removes the
+  reason to ask.
 - **It reads more than the task needs** on some tasks with search or document tools. The vendor's
   keep-research-focused text cut cost by 10 to 33 percent on document and research tasks, slightly
   lowered scores on web research, and *"isn't recommended for coding"*.
@@ -810,8 +834,11 @@ checkable, the cheapest policy on the effort curve is not a fixed setting: run e
 setting and re-run only the failures at a higher one."* Two conditions from the same page: you need a
 failure signal (a checker that passes bad work lets failures through), and every first-pass failure pays
 two runs of wall-clock time. The kit adopts it as an **option for checkable outputs only** (the
-extractor's coverage line, a test suite) - **not a default**. The 2026-10-09 A/B ran fixed levels only,
-so this policy is still unpriced. A Claude Code team member describes the same shape as a daily loop - implement at `low`, review, then verify and test at `high` (*Using Claude Code: Spending your effort*, claude.dev, 2026-09-25, read 2026-10-30): one practitioner's habit, not a measurement, and it keeps the condition above (the `high` pass is the failure signal). Note that a coverage line catches a short read, not a wrong value:
+extractor's coverage line, a test suite) - **not a default**. The vendor has
+since priced it on one benchmark (a SWE-bench Pro subset, Opus 5.5; *Which Claude model should you build
+with?*, claude.dev, 2026-11-09, read raw 2026-12-28): `low` with failures re-run at `high` passed about
+97% of tasks at about $0.17 each, against 95.3% at $0.29 with everything at `high`. Part of that gain is
+the second attempt itself. The kit has not measured it: the 2026-10-09 A/B ran fixed levels only. A Claude Code team member describes the same shape as a daily loop - implement at `low`, review, then verify and test at `high` (*Using Claude Code: Spending your effort*, claude.dev, 2026-09-25, read 2026-10-30): one practitioner's habit, not a measurement, and it keeps the condition above (the `high` pass is the failure signal). Note that a coverage line catches a short read, not a wrong value:
 the `low` extractor's misses in that A/B (a skipped instruction-shaped comment) would not have failed it.
 
 **Dispatching a role as `general-purpose` drops every frontmatter pin.** Where a project has no
